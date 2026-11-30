@@ -1,0 +1,11 @@
+Red Rose Flower — Mint
+Source: https://mint.gg/free-3d-models/red-rose-flower
+License: CC0 1.0 Universal
+License deed: https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded GLB: 1,598,696 bytes, 19,172 triangles.
+Publisher states the model was generated with Mint Modeler.
+Used for an interpretive display; scale, rotation, shading and lighting adapted.
+The original GLB is redistributed unchanged as rose-mint.glb.
+
+Three.js GLTFLoader, BufferGeometryUtils and RoomEnvironment
+Copyright Three.js authors. MIT license; see THREE-LICENSE.txt.
