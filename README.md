@@ -36,7 +36,7 @@ Changes committed here do not automatically update the existing ChatGPT Sites we
 | --- | --- |
 | Book contents and page structure | `index.html` |
 | Contents typography and layout | `catalogue.css` |
-| Index entries and reading text | `archive.js` |
+| Index entries and plaque text | `entries.js` (layout in `archive.js`) |
 | Index layout and image placeholders | `archive.css` |
 | Sources, credits and AI method notes | `readings.js` |
 | Book scene and gestures | `app.js` |
