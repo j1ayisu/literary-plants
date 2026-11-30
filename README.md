@@ -20,13 +20,13 @@ Open http://localhost:8000/. Opening HTML directly from the filesystem will not 
 
 ## Private access and editing
 
-Upload the contents of this folder to the repository root, preserving `assets/` and its subfolders. Do not upload just the ZIP file.
+The website files are stored at the repository root. Keep `assets/` and its subfolders intact when downloading or editing the project.
 
 Keep this repository **Private**. It is the shared source for the project owner and explicitly invited collaborators. Do not enable public GitHub Pages for this private collaboration workflow. Private repository visibility alone does not make a published GitHub Pages website private.
 
 In **Settings → Collaborators → Add people**, invite the project partner by their GitHub username or email. Once accepted, they can edit the project files. Use ordinary collaborator/write access; repository administration is not needed for editing.
 
-The existing ChatGPT Sites website uses a separate viewer allowlist. Invite the project partner's email there to let them view the rendered site after signing in. A viewer invitation does not grant source editing rights; use the GitHub collaborator invitation for editing files.
+The collaborator only needs their GitHub account to access and edit this repository. No ChatGPT account or email is required for this workflow. To preview the interactive book, download or clone the repository and run the local server described above.
 
 Changes committed here do not automatically update the existing ChatGPT Sites website. After reviewing changes, the site owner must separately publish the updated version while preserving the site's restricted audience. Local preview is available to each collaborator using the command above.
 
