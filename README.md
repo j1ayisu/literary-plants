@@ -5,7 +5,7 @@ A digital archive for UCLA DH 150, with a three-dimensional pop-up book and six 
 ## Website
 
 - `index.html` is Display, with the closed-book opening, numbered contents and the Little Prince chapter.
-- `archive.html` is Index, with six image placeholders, introductions and curatorial readings.
+- `archive.html` is Index, with six illustrated entries, introductions and curatorial readings. Image credits are in the Sources & credits panel.
 - Only the Little Prince 3D chapter is built. Other entries are curatorial drafts. The AI experiment is still a proposal.
 
 ## Run locally
