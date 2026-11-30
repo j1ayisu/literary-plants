@@ -1,0 +1,123 @@
+{
+ "ocr": {
+  "ophelia-corrected": {
+   "cer": 0.134,
+   "wer": 0.429,
+   "words_wrong": 24,
+   "words": 56
+  },
+  "ophelia-raw": {
+   "cer": 0.161,
+   "wer": 0.625,
+   "words_wrong": 35,
+   "words": 56
+  },
+  "daffodils-corrected": {
+   "cer": 0.021,
+   "wer": 0.048,
+   "words_wrong": 2,
+   "words": 42
+  },
+  "daffodils-raw": {
+   "cer": 0.03,
+   "wer": 0.071,
+   "words_wrong": 3,
+   "words": 42
+  }
+ },
+ "sentiment": {
+  "lines": 24,
+  "agreement": 0.167,
+  "cohens_kappa": 0.03,
+  "apple_counts": {
+   "pos": 3,
+   "neu": 0,
+   "neg": 21
+  },
+  "manual_counts": {
+   "pos": 13,
+   "neu": 9,
+   "neg": 2
+  },
+  "apple_mean": -0.4,
+  "positive_lines_marked_negative": 11
+ },
+ "extraction": {
+  "apple_found": [
+   "columbines",
+   "daisy",
+   "fennel",
+   "pansies",
+   "rosemary",
+   "violets"
+  ],
+  "apple_missed": [
+   "rue"
+  ],
+  "precision": 1.0,
+  "recall": 0.857,
+  "llm_open_meanings_grounded_in_text": "2 of 7",
+  "llm_guarded_rows_correct": "7 of 7"
+ },
+ "labels": {
+  "labels": 60,
+  "generic": 21,
+  "specific": 39,
+  "specific_wrong": 12,
+  "specific_precision": 0.692,
+  "subject_recall": "12 of 17",
+  "wrong": [
+   "painted-rose.png: polka_dots",
+   "prince-watering.jpg: adult",
+   "prince-watering.jpg: toy",
+   "prince-watering.jpg: figurine",
+   "prince-watering.jpg: origami",
+   "prince-watering.jpg: textile",
+   "the-peony.png: lily",
+   "the-peony.png: flamingo",
+   "the-peony.png: rose",
+   "fallen-blossom-print.jpg: structure",
+   "fallen-blossom-print.jpg: recreation",
+   "ophelia-flowers.jpg: chrysanthemum"
+  ]
+ },
+ "metadata": {
+  "A1": {
+   "claims": 15,
+   "problems": 6
+  },
+  "A2": {
+   "claims": 15,
+   "problems": 0
+  }
+ },
+ "cross_language": {
+  "rose": {
+   "lines": 10,
+   "original_language": "fr",
+   "same_label_across_languages": 7,
+   "sign_flips": 2,
+   "original_matches_manual": 2,
+   "english_matches_manual": 3,
+   "mean_shift": 0.28
+  },
+  "peony": {
+   "lines": 5,
+   "original_language": "zh",
+   "same_label_across_languages": 2,
+   "sign_flips": 2,
+   "original_matches_manual": 1,
+   "english_matches_manual": 2,
+   "mean_shift": 0.84
+  },
+  "fallen": {
+   "lines": 7,
+   "original_language": "zh",
+   "same_label_across_languages": 3,
+   "sign_flips": 3,
+   "original_matches_manual": 3,
+   "english_matches_manual": 4,
+   "mean_shift": 0.71
+  }
+ }
+}

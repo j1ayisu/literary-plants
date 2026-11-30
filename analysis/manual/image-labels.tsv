@@ -1,0 +1,61 @@
+image	label	code	note
+painted-rose.png	art	generic	
+painted-rose.png	illustrations	generic	
+painted-rose.png	painting	generic	hand-coloured engraving, not a painting
+painted-rose.png	decoration	generic	
+painted-rose.png	polka_dots	wrong	spade pips read as dots
+painted-rose.png	document	generic	
+painted-rose.png	printed_page	generic	
+painted-rose.png	plant	correct	rose tree
+painted-rose.png	people	correct	card gardeners
+painted-rose.png	adult	correct	
+prince-watering.jpg	art	generic	
+prince-watering.jpg	illustrations	generic	
+prince-watering.jpg	painting	generic	
+prince-watering.jpg	people	correct	
+prince-watering.jpg	adult	wrong	the prince is a child
+prince-watering.jpg	toy	wrong	
+prince-watering.jpg	figurine	wrong	
+prince-watering.jpg	origami	wrong	
+prince-watering.jpg	material	generic	
+prince-watering.jpg	textile	wrong	
+the-peony.png	plant	correct	
+the-peony.png	flower	correct	
+the-peony.png	lily	wrong	lotus and peony, no lily
+the-peony.png	animal	correct	
+the-peony.png	bird	correct	
+the-peony.png	flamingo	wrong	songbirds
+the-peony.png	art	generic	
+the-peony.png	rose	wrong	peony read as rose
+the-peony.png	illustrations	generic	
+the-peony.png	structure	correct	pavilion
+fallen-blossom-print.jpg	art	generic	
+fallen-blossom-print.jpg	illustrations	generic	
+fallen-blossom-print.jpg	people	correct	
+fallen-blossom-print.jpg	adult	correct	
+fallen-blossom-print.jpg	painting	correct	ink painting
+fallen-blossom-print.jpg	structure	wrong	no building
+fallen-blossom-print.jpg	rocks	correct	
+fallen-blossom-print.jpg	document	generic	
+fallen-blossom-print.jpg	handwriting	correct	inscription
+fallen-blossom-print.jpg	recreation	wrong	
+ophelia-flowers.jpg	art	generic	
+ophelia-flowers.jpg	illustrations	generic	
+ophelia-flowers.jpg	document	correct	text plate
+ophelia-flowers.jpg	printed_page	correct	
+ophelia-flowers.jpg	plant	correct	
+ophelia-flowers.jpg	foliage	correct	
+ophelia-flowers.jpg	painting	generic	
+ophelia-flowers.jpg	branch	correct	
+ophelia-flowers.jpg	flower	correct	
+ophelia-flowers.jpg	chrysanthemum	wrong	daisy read as chrysanthemum
+wandered.jpg	document	correct	
+wandered.jpg	printed_page	correct	
+wandered.jpg	art	generic	
+wandered.jpg	illustrations	generic	
+wandered.jpg	plant	correct	
+wandered.jpg	flower	correct	
+wandered.jpg	daffodil	correct	
+wandered.jpg	foliage	correct	
+wandered.jpg	painting	generic	
+wandered.jpg	handwriting	correct	hand-lettered text
