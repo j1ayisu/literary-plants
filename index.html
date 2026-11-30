@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>
+(()=>{let seen=false;try{seen=sessionStorage.getItem('lp-opening-v2')==='1'}catch{}const active=new URLSearchParams(location.search).has('opening')||(!seen&&location.hash!=='#prince');window.archiveIntro={active,pending:new Set(),ready(key){this.pending.add(key)}};if(active){document.documentElement.classList.add('intro-pending');window.archiveIntro.failsafe=setTimeout(()=>{document.documentElement.classList.remove('intro-pending','intro-opening');const el=document.getElementById('archive-intro');if(el)el.hidden=true;document.querySelectorAll('[inert]').forEach(el=>el.inert=false);window.archiveIntro.active=false;if(!document.querySelector('#scene canvas')){document.getElementById('fallback').hidden=false;document.body.classList.add('no-webgl')}},8000)}})();
+</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f8f5">
+<meta name="description" content="An experimental archive of literary plants. Explore the rose from The Little Prince through an interactive paper book, source illustrations, and curatorial readings.">
+<title>Literary Plants — An Archive in Bloom</title>
+<link rel="preload" href="assets/fonts/IBMPlexMono-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="intro.css?v=2">
+<link rel="stylesheet" href="catalogue.css?v=5">
+<script defer src="intro.js?v=3"></script>
+
+</head>
+<body class="display-page">
+<div class="archive-intro" id="archive-intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+  <div class="intro-topline"><h2 id="intro-title">Literary Plants</h2><span>An archive, waiting to unfold.</span></div>
+  <div class="intro-bottomline"><div class="intro-load"><div class="intro-progress" id="intro-progress" aria-hidden="true"></div><p id="intro-status" role="status" aria-live="polite">Gathering the pages.</p></div><button class="bracket" id="intro-skip">Skip opening</button></div>
+</div>
+<a class="skip-link" href="#exhibition">Skip to the book</a>
+<header class="masthead">
+<a href="./" class="brand" aria-label="Literary Plants home">LP<span> / </span>LITERARY PLANTS</a>
+<nav aria-label="Main navigation"><a class="bracket active" href="./" aria-current="page">Display</a><a class="bracket" href="archive.html">Index</a></nav>
+<span class="header-note">An archive in bloom</span>
+</header>
+<main class="display-main">
+<div class="display-heading"><h1 id="site-title">A garden between the lines.</h1><span>Literature, unfolded.</span></div>
+<section class="book-stage" id="exhibition" data-book-page="contents" aria-label="Interactive pop-up book. Drag horizontally or use the page controls." tabindex="0">
+<div id="scene" role="img" aria-label="An open book displaying the chapter contents"></div>
+<div id="fallback" hidden><img src="assets/prince-watering.jpg" alt="Original illustration of the Little Prince watering his rose"><p>Illustrated view. <a href="archive.html#rose">Read the rose entry</a>.</p></div>
+<div id="book-contents" class="book-contents" aria-label="Table of contents: six literary plants">
+  <div class="contents-page contents-works" id="contents-left">
+    <header class="toc-heading"><h2>Table of contents</h2><span>Literary Plants</span></header>
+    <ol class="chapter-list toc-works" aria-label="Literary works"><li><button class="toc-entry toc-work" data-entry="01" id="open-prince" data-chapter="prince" aria-label="01. The Little Prince. Rose. Open chapter."><span class="toc-work-title">The Little Prince</span></button></li><li><button class="toc-entry toc-work" data-entry="02" disabled aria-label="02. Alice’s Adventures in Wonderland. Painted roses. In preparation."><span class="toc-work-title">Alice’s Adventures in Wonderland</span></button></li><li><button class="toc-entry toc-work" data-entry="03" disabled aria-label="03. The Peony Pavilion. Peony. In preparation."><span class="toc-work-title">The Peony Pavilion</span></button></li><li><button class="toc-entry toc-work" data-entry="04" disabled aria-label="04. Dream of the Red Chamber. Fallen flowers. In preparation."><span class="toc-work-title">Dream of the Red Chamber</span></button></li><li><button class="toc-entry toc-work" data-entry="05" disabled aria-label="05. Hamlet. Ophelia’s flowers. In preparation."><span class="toc-work-title">Hamlet</span></button></li><li><button class="toc-entry toc-work" data-entry="06" disabled aria-label="06. I Wandered Lonely as a Cloud. Daffodils. In preparation."><span class="toc-work-title">I Wandered Lonely as a Cloud</span></button></li></ol>
+  </div>
+  <div class="contents-page contents-plants" id="contents-right">
+    <header class="toc-heading"><span class="toc-desktop-label">Plant / Reading</span><h2 class="toc-mobile-heading">Contents</h2><span>Entry</span></header>
+    <ol class="chapter-list toc-plants" aria-label="Plants and entry numbers"><li><button class="toc-entry toc-specimen" data-entry="01" data-open-chapter="prince" aria-label="01. The Little Prince. Rose. Open chapter."><span class="toc-plant-copy"><span class="toc-mobile-work">The Little Prince</span><span class="toc-plant">Rose</span><span class="toc-theme">Care &amp; responsibility</span></span><span class="toc-number" aria-hidden="true">01</span></button></li><li><button class="toc-entry toc-specimen" data-entry="02" disabled aria-label="02. Alice’s Adventures in Wonderland. Painted roses. In preparation."><span class="toc-plant-copy"><span class="toc-mobile-work">Alice’s Adventures in Wonderland</span><span class="toc-plant">Painted roses</span><span class="toc-theme">Power &amp; obedience</span></span><span class="toc-number" aria-hidden="true">02</span></button></li><li><button class="toc-entry toc-specimen" data-entry="03" disabled aria-label="03. The Peony Pavilion. Peony. In preparation."><span class="toc-plant-copy"><span class="toc-mobile-work">The Peony Pavilion</span><span class="toc-plant">Peony</span><span class="toc-theme">Desire &amp; youth</span></span><span class="toc-number" aria-hidden="true">03</span></button></li><li><button class="toc-entry toc-specimen" data-entry="04" disabled aria-label="04. Dream of the Red Chamber. Fallen flowers. In preparation."><span class="toc-plant-copy"><span class="toc-mobile-work">Dream of the Red Chamber</span><span class="toc-plant">Fallen flowers</span><span class="toc-theme">Grief &amp; impermanence</span></span><span class="toc-number" aria-hidden="true">04</span></button></li><li><button class="toc-entry toc-specimen" data-entry="05" disabled aria-label="05. Hamlet. Ophelia’s flowers. In preparation."><span class="toc-plant-copy"><span class="toc-mobile-work">Hamlet</span><span class="toc-plant">Ophelia’s flowers</span><span class="toc-theme">Memory &amp; grief</span></span><span class="toc-number" aria-hidden="true">05</span></button></li><li><button class="toc-entry toc-specimen" data-entry="06" disabled aria-label="06. I Wandered Lonely as a Cloud. Daffodils. In preparation."><span class="toc-plant-copy"><span class="toc-mobile-work">I Wandered Lonely as a Cloud</span><span class="toc-plant">Daffodils</span><span class="toc-theme">Memory &amp; joy</span></span><span class="toc-number" aria-hidden="true">06</span></button></li></ol>
+  </div>
+</div>
+<div class="stage-caption"><span class="label" id="stage-label">The book</span><h2 id="stage-title">Contents</h2><span id="stage-byline">Six literary encounters<br>One chapter on view</span></div>
+<div class="stage-note" hidden><span id="stage-theme"></span><p id="stage-question"></p></div>
+<a class="hotspot" id="rose-hotspot" href="archive.html#rose" aria-label="Read the rose in the Index" hidden><span aria-hidden="true">+</span><span class="hotspot-label">Read the rose</span></a>
+<button id="contents-bookmark" class="contents-bookmark" aria-label="Return to the book contents" title="Return to contents" hidden><span>Contents</span></button>
+<button id="open-contents" class="bracket" hidden>Open book</button>
+<div class="scene-actions" id="reading" hidden><button class="text-link" id="dome" aria-pressed="false">Lift the glass</button></div>
+<div class="stage-floor">
+<div class="stage-guide" id="stage-guide">Drag left to turn the page</div>
+<div class="page-navigation" aria-label="Page controls"><button id="previous-page" aria-label="Previous page" disabled>Prev</button><span id="page-position">Contents</span><button id="next-page" aria-label="Next page">Next</button></div>
+<div class="view-controls" aria-label="Book view controls"><button class="text-link" id="focus-rose" aria-pressed="false" hidden>Look closer</button><button class="text-link" id="reset">Reset view</button><button class="text-link" id="fold" aria-pressed="false">Close book</button></div>
+</div><p id="book-status" class="visually-hidden" role="status" aria-live="polite">Contents. Drag left or select The Little Prince to turn the page.</p>
+</section>
+</main>
+<footer class="site-footer"><span>DH 150 / UCLA</span><span class="footer-note">One chapter on view. A collection growing.</span><div><a class="text-link" href="archive.html#credits">Credits</a><button class="text-link" id="replay-intro">Replay opening</button></div></footer>
+<script type="module" src="app.js?v=16"></script>
+</body></html>

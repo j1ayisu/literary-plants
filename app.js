@@ -1,0 +1,280 @@
+import * as THREE from './assets/three.module.js';
+import {createBinding} from './book-binding.js?v=1';
+import {spreadPose,advanceTurn} from './book-motion.js?v=1';
+import { refineLighting, createRoseDisplay, decorateSpread } from './scene-detail.js?v=5';
+
+const $ = s => document.querySelector(s);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let openTarget=window.archiveIntro?.active?0:1, openness=openTarget, domeTarget=0, domeLift=0;
+let chapterTarget=0, chapterProgress=0, chapterBusy=false, chapterDragging=false, chapterDragGoal=0;
+function updateChapterUI(){
+ const chapter=!!chapterTarget;
+ $('#exhibition').dataset.bookPage=chapter?'chapter':'contents';
+ $('#reading').hidden=!chapter;$('#focus-rose').hidden=!chapter;
+ $('#stage-label').textContent=chapter?'On view':'The book';
+ $('#stage-title').textContent=chapter?'The rose':'Contents';
+ $('#stage-byline').innerHTML=chapter?'The Little Prince<br>Antoine de Saint-Exupéry<br>1943':'Six literary encounters<br>One chapter on view';
+ $('#stage-theme').textContent=chapter?'Care / Responsibility':'A place to begin';
+ $('#stage-question').innerHTML=chapter?'How does a flower<br>become irreplaceable?':'Choose a chapter<br>inside the book.';
+ $('#stage-guide').textContent=chapter?'Drag right to return to contents':'Drag left to turn the page';
+ $('#previous-page').disabled=!chapter;$('#next-page').disabled=chapter;
+ $('#page-position').textContent=chapter?'The Little Prince':'Contents';
+ $('#scene').setAttribute('aria-label',chapter?'The Little Prince chapter, with a single rose under glass and paper decorations':'An open book displaying the chapter contents');
+ $('#book-status').textContent=chapter?(chapterBusy?'Opening The Little Prince.':'The Little Prince chapter is open. The bookmark returns to contents.'):'Contents. Choose The Little Prince to open the first chapter.';
+ if(!$('#exhibition').classList.contains('has-3d')){
+  $('#book-contents').hidden=chapter;$('#contents-bookmark').hidden=!chapter;
+ }
+}
+function turnChapter(target){
+ if(chapterBusy||chapterDragging)return;
+ if(chapterTarget===target){openTarget=1;syncControls();return;}
+ chapterTarget=target;openTarget=1;domeTarget=0;
+ $('#book-contents').inert=true;syncControls();
+ window.dispatchEvent(new CustomEvent('archive:book-page',{detail:target}));
+ if(!$('#exhibition').classList.contains('has-3d')){
+  chapterProgress=target;updateChapterUI();$('#book-contents').inert=!!target;
+  if(target)$('#contents-bookmark').focus({preventScroll:true});else focusContents();
+ }
+}
+$('#open-prince').addEventListener('click',()=>turnChapter(1));
+document.querySelectorAll('[data-open-chapter="prince"]').forEach(button=>button.addEventListener('click',()=>turnChapter(1)));
+function focusContents(){
+ const target=matchMedia('(max-width:650px)').matches?$('[data-open-chapter="prince"]'):$('#open-prince');
+ target.focus({preventScroll:true});
+}
+for(const entry of document.querySelectorAll('.toc-entry:not(:disabled)')){
+ const highlight=()=>$('#book-contents').dataset.activeEntry=entry.dataset.entry;
+ const clear=()=>delete $('#book-contents').dataset.activeEntry;
+ entry.addEventListener('pointerenter',highlight);entry.addEventListener('pointerleave',clear);
+ entry.addEventListener('focus',highlight);entry.addEventListener('blur',clear);
+}
+$('#contents-bookmark').addEventListener('click',()=>turnChapter(0));
+$('#open-contents').addEventListener('click',()=>{openTarget=1;syncControls();});
+window.addEventListener('archive:open-prince',()=>{turnChapter(1);$('#exhibition').scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});});
+function syncControls(){ $('#fold').textContent=openTarget?'Close book':'Open book';$('#fold').setAttribute('aria-pressed',String(!openTarget));$('#dome').textContent=domeTarget?'Lower the glass':'Lift the glass';$('#dome').setAttribute('aria-pressed',String(!!domeTarget));}
+$('#dome').addEventListener('click',()=>{openTarget=1;domeTarget=1-domeTarget;syncControls();});
+$('#fold').addEventListener('click',()=>{openTarget=1-openTarget;syncControls();});
+$('#previous-page').addEventListener('click',()=>turnChapter(0));
+$('#next-page').addEventListener('click',()=>turnChapter(1));
+$('#exhibition').addEventListener('keydown',event=>{
+ if(event.target.closest('a,button'))return;
+ if(event.key==='ArrowLeft'){event.preventDefault();turnChapter(0);}
+ if(event.key==='ArrowRight'){event.preventDefault();turnChapter(1);}
+});
+window.addEventListener('archive:show-index',()=>location.assign('archive.html#rose'));
+if(location.hash==='#prince'&&!window.archiveIntro?.active){chapterTarget=chapterProgress=1;}
+updateChapterUI();
+
+try { initScene(); } catch(error) { console.warn('3D view unavailable; using illustrated view.',error);$('#fallback').hidden=false;$('#exhibition').classList.remove('has-3d');document.body.classList.add('no-webgl');['scene','illustration','rose'].forEach(key=>window.archiveIntro?.ready(key)); }
+
+function initScene(){
+ const container=$('#scene');
+ const scene=new THREE.Scene();
+ const camera=new THREE.PerspectiveCamera(33,1,.1,100);
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x000000,0);container.appendChild(renderer.domElement);$('#fallback').hidden=true;document.body.classList.remove('no-webgl');$('#exhibition').classList.add('has-3d');refineLighting(renderer,scene);
+ const hemi=new THREE.HemisphereLight(0xfff6e8,0x557061,.85);scene.add(hemi);
+ const key=new THREE.DirectionalLight(0xfff5e5,2.2);key.position.set(-4,9,7);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-9;key.shadow.camera.right=9;key.shadow.camera.top=8;key.shadow.camera.bottom=-8;key.shadow.normalBias=.012;key.shadow.radius=3;key.shadow.bias=-.00015;scene.add(key);
+ const fill=new THREE.DirectionalLight(0xbacfd0,.6);fill.position.set(6,4,-3);scene.add(fill);
+ const book=new THREE.Group();book.rotation.y=-.07;scene.add(book);
+ const paper=new THREE.MeshStandardMaterial({color:0xeee5d2,roughness:1,side:THREE.DoubleSide});
+ const right=new THREE.Group(),left=new THREE.Group(),leftHinge=new THREE.Group();
+ // Raise the hinge above the paper so the two page blocks close without intersecting.
+ leftHinge.position.y=.12;left.position.y=-.12;leftHinge.add(left);book.add(right,leftHinge);
+ const binding=createBinding(book,left,right,paper);
+ // Fine ink on the actual book pages, including the illustrated cover.
+ function canvasTexture(draw,w=1024,h=1024){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
+ const coverTexture=canvasTexture((c,w,h)=>{c.fillStyle='#617a67';c.fillRect(0,0,w,h);c.strokeStyle='#d2c79c';c.lineWidth=2;c.strokeRect(65,65,w-130,h-130);c.strokeRect(79,79,w-158,h-158);c.textAlign='center';c.fillStyle='#e9dfbd';c.font='22px Georgia';c.fillText('AN ARCHIVE IN BLOOM',w/2,200);c.font='82px Georgia';c.fillText('Literary',w/2,345);c.fillText('Plants',w/2,435);c.font='italic 32px Georgia';c.fillText('A garden between the lines',w/2,780);c.strokeStyle='#d7cba5';c.lineWidth=4;c.beginPath();c.moveTo(510,690);c.bezierCurveTo(510,620,480,590,515,515);c.stroke();for(let i=0;i<7;i++){c.beginPath();c.ellipse(512+Math.cos(i)*20,518+Math.sin(i)*19,29,19,i,0,Math.PI*2);c.stroke();}c.beginPath();c.ellipse(486,615,35,12,-.7,0,Math.PI*2);c.stroke();c.beginPath();c.ellipse(538,650,35,12,.7,0,Math.PI*2);c.stroke();});
+ const coverFace=new THREE.Mesh(new THREE.PlaneGeometry(4.60,5.62),new THREE.MeshStandardMaterial({map:coverTexture,bumpMap:binding.cloth.bumpMap,bumpScale:.018,side:THREE.DoubleSide,roughness:.94,envMapIntensity:.18}));coverFace.rotation.x=Math.PI/2;coverFace.rotation.z=Math.PI;coverFace.position.set(-2.31,-.245,0);binding.frontBoard.add(coverFace);
+ const chapterInk=[];
+ for(const [group,sign]of [[left,-1],[right,1]]){
+ const pageTexture=canvasTexture((c,w,h)=>{c.fillStyle='#7e886b';c.font='22px Georgia';c.textAlign='center';c.fillText(sign<0?'THE LITTLE PRINCE':'A ROSE, MADE SINGULAR',w/2,90);c.strokeStyle='#b8b99c';c.lineWidth=1;c.beginPath();c.moveTo(140,117);c.lineTo(884,117);c.stroke();c.font='italic 22px Georgia';c.fillText(sign<0?'A world small enough to care for.':'',w/2,865);c.font='19px Georgia';c.fillText(sign<0?'—  01  —':'—  02  —',w/2,930);});
+ const ink=new THREE.Mesh(new THREE.PlaneGeometry(4.4,5.4),new THREE.MeshBasicMaterial({map:pageTexture,transparent:true,depthWrite:false}));ink.rotation.x=-Math.PI/2;ink.position.set(sign*2.31,.095,0);group.add(ink);chapterInk.push(ink);
+ }
+ // A real leaf turns around the spine before the existing chapter rises.
+ const turningLeaf=new THREE.Group();turningLeaf.position.y=.10;book.add(turningLeaf);
+ const leafGeometry=new THREE.PlaneGeometry(4.58,5.57,32,2);
+ leafGeometry.rotateX(-Math.PI/2);leafGeometry.translate(2.3,0,0);
+ const leafRest=leafGeometry.attributes.position.array.slice();
+ const leafPaper=new THREE.Mesh(leafGeometry,paper);leafPaper.castShadow=true;leafPaper.receiveShadow=true;turningLeaf.add(leafPaper);
+ turningLeaf.visible=false;
+ // Pop-up panels pivot at their paper folds.
+ const lp=new THREE.Group(),rp=new THREE.Group();lp.position.set(-2.45,.09,.1);rp.position.set(2.03,.09,-.12);left.add(lp);right.add(rp);
+ const planetMat=new THREE.MeshStandardMaterial({color:0xc0bf9d,flatShading:false,roughness:1,envMapIntensity:.2});
+ const planet=new THREE.Mesh(new THREE.SphereGeometry(1.45,48,24,0,Math.PI*2,0,Math.PI/2),planetMat);planet.scale.set(1,.45,.78);planet.castShadow=true;planet.receiveShadow=true;lp.add(planet);
+ const loader=new THREE.TextureLoader();const princeTexture=loader.load('./assets/prince-cutout.png',()=>window.archiveIntro?.ready('illustration'),undefined,()=>window.archiveIntro?.ready('illustration'));princeTexture.colorSpace=THREE.SRGBColorSpace;
+ const prince=new THREE.Mesh(new THREE.PlaneGeometry(2.1,2.8),new THREE.MeshStandardMaterial({map:princeTexture,transparent:true,alphaTest:.12,side:THREE.DoubleSide,roughness:1,envMapIntensity:.1}));prince.position.set(.16,1.79,.18);prince.rotation.y=.07;prince.castShadow=true;lp.add(prince);
+ // Folded supports remain visible when viewed from the side.
+ function support(parent,x,y,z,w=.6,h=.7){const shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(w,0);shape.lineTo(0,h);shape.closePath();const m=new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshStandardMaterial({color:0xe3d8ba,side:THREE.DoubleSide,roughness:1}));m.rotation.y=Math.PI/2;m.position.set(x,y,z);parent.add(m);m.castShadow=true;}
+ support(lp,.1,.25,-.35,.9,1.4);
+ const display=createRoseDisplay(rp);const {mainRose,dome,glass}=display;
+ const {bookmark}=decorateSpread(lp,rp,left,right,paper);
+ display.ready.then(()=>window.archiveIntro?.ready('rose'));
+ // Paper constellations are suspended above the tiny planet.
+ function star(size){const sh=new THREE.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?size*.40:size;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?sh.lineTo(x,y):sh.moveTo(x,y);}sh.closePath();return new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:0xcfb876,roughness:1,side:THREE.DoubleSide}));}
+ const stars=[];for(const [x,y,z,s]of [[-1.05,2.75,-.9,.12],[.50,3.65,-.55,.16],[1.25,2.78,-.65,.11],[-.5,3.37,-.75,.07]]){const st=star(s);st.position.set(x,y,z);lp.add(st);stars.push(st);const wire=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,.4,z),new THREE.Vector3(x,y,z)]),new THREE.LineBasicMaterial({color:0xb8b79a,transparent:true,opacity:.24}));lp.add(wire);}
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(35,25),new THREE.ShadowMaterial({opacity:.16}));ground.rotation.x=-Math.PI/2;ground.position.y=-.29;ground.receiveShadow=true;scene.add(ground);
+ let closeTarget=0,closeView=0;const fullCamera=new THREE.Vector3(),lookAt=new THREE.Vector3(),contentsCamera=new THREE.Vector3(),contentsLook=new THREE.Vector3(),closedCamera=new THREE.Vector3();
+ $('#focus-rose').addEventListener('click',()=>{closeTarget=1-closeTarget;openTarget=1;syncControls();$('#focus-rose').textContent=closeTarget?'Whole book':'Look closer';$('#focus-rose').setAttribute('aria-pressed',String(!!closeTarget));});
+ let yawTarget=-.07,yaw=-.07,tiltTarget=0,tilt=0;
+ const stage=$('#exhibition');
+ let openingTime=null;
+ function prepareOpening(){
+  openingTime=null;openTarget=openness=0;chapterTarget=chapterProgress=chapterDragGoal=0;
+  chapterBusy=chapterDragging=false;domeTarget=domeLift=0;closeTarget=closeView=0;
+  yawTarget=yaw=-.07;tiltTarget=tilt=0;gesture=null;
+  $('#focus-rose').textContent='Look closer';$('#focus-rose').setAttribute('aria-pressed','false');
+  updateChapterUI();syncControls();
+ }
+ window.addEventListener('archive:opening-start',prepareOpening);
+ window.addEventListener('archive:opening-play',event=>{
+  openTarget=1;
+  if(event.detail?.immediate||reduced){openness=1;openingTime=null;window.dispatchEvent(new Event('archive:opening-complete'));}
+  else openingTime=0;
+  syncControls();
+ });
+ let gesture=null,suppressClickUntil=0;
+ window.addEventListener('archive:book-page',()=>{closeTarget=0;yawTarget=-.07;tiltTarget=0;$('#focus-rose').textContent='Look closer';$('#focus-rose').setAttribute('aria-pressed','false');});
+ // Horizontal drags own page progress. Vertical touch movement remains normal scrolling.
+ stage.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0||chapterBusy||!openTarget||window.archiveIntro?.active)return;
+  if(e.target.closest('a,button')&&!e.target.closest('.chapter-list'))return;
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastTime:e.timeStamp,velocity:0,start:chapterTarget,active:false};
+ });
+ stage.addEventListener('pointermove',e=>{
+  if(!gesture||gesture.id!==e.pointerId)return;
+  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+  if(!gesture.active){
+   if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){gesture=null;return;}
+   if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy))return;
+   gesture.active=true;chapterDragging=true;chapterDragGoal=chapterProgress;stage.setPointerCapture(e.pointerId);stage.classList.add('is-turning');
+   closeTarget=0;domeTarget=0;syncControls();
+  }
+  e.preventDefault();
+  const elapsed=e.timeStamp-gesture.lastTime;
+  if(elapsed>0)gesture.velocity=(e.clientX-gesture.lastX)/elapsed;
+  gesture.lastX=e.clientX;gesture.lastTime=e.timeStamp;
+  chapterDragGoal=THREE.MathUtils.clamp(gesture.start-dx/Math.min(520,Math.max(220,container.clientWidth*.48)),0,1);
+ });
+ function finishGesture(e,cancelled=false){
+  if(!gesture||e.pointerId!==gesture.id)return;
+  const g=gesture;gesture=null;
+  if(!g.active)return;
+  chapterDragging=false;stage.classList.remove('is-turning');suppressClickUntil=performance.now()+350;
+  const delta=chapterDragGoal-g.start,forward=g.start===0;
+  const velocity=e.timeStamp-g.lastTime<100?g.velocity:0;
+  const committed=!cancelled&&(Math.abs(delta)>.23||(Math.abs(e.clientX-g.x)>35&&(forward?velocity<-.45:velocity>.45)));
+  chapterTarget=committed?1-g.start:g.start;
+  chapterBusy=chapterProgress!==chapterTarget;
+  syncControls();
+  if(!chapterBusy)$('#book-status').textContent=chapterTarget?'The Little Prince chapter is open. The bookmark returns to contents.':'Back at the contents. Drag left to continue.';
+  window.dispatchEvent(new CustomEvent('archive:book-page',{detail:chapterTarget}));
+  if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId);
+ }
+ stage.addEventListener('pointerup',e=>finishGesture(e));
+ stage.addEventListener('pointercancel',e=>finishGesture(e,true));
+ stage.addEventListener('lostpointercapture',e=>finishGesture(e,true));
+ window.addEventListener('blur',()=>{if(gesture)finishGesture({pointerId:gesture.id,clientX:gesture.lastX,timeStamp:performance.now()},true);});
+ stage.addEventListener('click',e=>{if(performance.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
+ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+ renderer.domElement.addEventListener('click',e=>{
+  if(!openTarget||!chapterTarget||chapterBusy||chapterDragging)return;
+  const rect=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);raycaster.setFromCamera(pointer,camera);
+  const hits=raycaster.intersectObjects([glass,mainRose,prince,bookmark],true);
+  if(hits.length){if(hits[0].object===bookmark)turnChapter(0);else if(hits[0].object===glass){domeTarget=1-domeTarget;syncControls();}else window.dispatchEvent(new Event('archive:show-index'));}
+ });
+ $('#reset').addEventListener('click',()=>{yawTarget=-.07;tiltTarget=0;openTarget=1;closeTarget=0;$('#focus-rose').textContent='Look closer';$('#focus-rose').setAttribute('aria-pressed','false');syncControls();});
+ function resize(){const w=container.clientWidth,h=container.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;const distance=w<650?Math.max(18.8,10*h/(w*.592)):w<900?15.4:12.6;fullCamera.set(0,distance*.52,distance);const tocDistance=w<650?Math.max(13.7,5.6*h/(w*.592)):w<1000?13.5:11.7;contentsCamera.set(w<650?2.2:0,tocDistance*(w<650?.94:.88),tocDistance*(w<650?.32:.46));contentsLook.set(w<650?2.2:0,0,0);const closedDistance=w<650?Math.max(14.2,6.5*h/(w*.592)):13.4;closedCamera.set(0,closedDistance*.79,closedDistance*.61);camera.updateProjectionMatrix();}
+ new ResizeObserver(resize).observe(container);resize();
+ let last=performance.now(),firstFrame=true;
+ const anchor=new THREE.Vector3(),pagePoint=new THREE.Vector3();
+ const contents=$('#book-contents');
+ function projectPage(element,parent,sign){
+  const points=[[-2.2,-2.7],[2.2,-2.7],[2.2,2.7],[-2.2,2.7]].map(([x,z])=>{
+   pagePoint.set(sign*2.31+x,.105,z);parent.localToWorld(pagePoint);pagePoint.project(camera);
+   return {x:(pagePoint.x*.5+.5)*container.clientWidth,y:(-.5*pagePoint.y+.5)*container.clientHeight};
+  });
+  const [p0,p1,p2,p3]=points,dx1=p1.x-p2.x,dx2=p3.x-p2.x,dx3=p0.x-p1.x+p2.x-p3.x,dy1=p1.y-p2.y,dy2=p3.y-p2.y,dy3=p0.y-p1.y+p2.y-p3.y;
+  const denominator=dx1*dy2-dx2*dy1;
+  if(Math.abs(denominator)<.01)return;
+  const g=(dx3*dy2-dx2*dy3)/denominator,h=(dx1*dy3-dx3*dy1)/denominator;
+  const a=p1.x-p0.x+g*p1.x,b=p3.x-p0.x+h*p3.x,d=p1.y-p0.y+g*p1.y,e=p3.y-p0.y+h*p3.y;
+  element.style.transform=`matrix3d(${a/440},${d/440},0,${g/440},${b/540},${e/540},0,${h/540},0,0,1,0,${p0.x},${p0.y},0,1)`;
+ }
+ function animate(now){
+  requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;const a=reduced?1:1-Math.exp(-dt*5);
+  const before=chapterProgress;
+  const motionGoal=chapterDragging?chapterDragGoal:chapterTarget;
+  chapterProgress=advanceTurn(chapterProgress,motionGoal,dt,reduced);
+  chapterBusy=chapterDragging||chapterProgress!==chapterTarget;
+  const pose=spreadPose(chapterProgress);
+  const phase=!chapterBusy?(chapterProgress===1?'chapter':'contents')
+   :pose.popup>0?(motionGoal<chapterProgress?'folding':'unfolding')
+   :pose.leaf===1?'settling':'turning';
+  if(stage.dataset.pagePhase!==phase){
+   stage.dataset.pagePhase=phase;
+   updateChapterUI();
+   if(chapterBusy){
+    $('#stage-label').textContent='The book';
+    $('#stage-title').textContent=phase==='folding'?'Folding the scene':phase==='unfolding'?'Opening the scene':'Turning the page';
+    $('#page-position').textContent='Turning…';
+    $('#stage-guide').textContent=chapterDragging?'Release to complete or return':'Letting the page settle';
+    $('#book-status').textContent=$('#stage-title').textContent;
+   }
+  }
+  $('#reading').hidden=chapterBusy||chapterProgress!==1;
+  $('#focus-rose').hidden=chapterBusy||chapterProgress!==1;
+  $('#previous-page').disabled=chapterBusy||chapterProgress===0;
+  $('#next-page').disabled=chapterBusy||chapterProgress===1;
+  for(const id of ['fold','reset','focus-rose','dome'])$('#'+id).disabled=chapterBusy;
+  if(before!==chapterProgress&&!chapterBusy){
+   (chapterTarget?$('#contents-bookmark'):$('#open-prince')).hidden=false;
+   contents.inert=!!chapterTarget;
+   requestAnimationFrame(()=>{if(chapterTarget)$('#contents-bookmark').focus({preventScroll:true});else focusContents();});
+   $('#book-status').textContent=chapterTarget?'The Little Prince chapter is open. The bookmark returns to contents.':'Back at the contents. Choose a chapter to continue.';
+  }
+  if(openingTime!==null){
+   openingTime=Math.min(1,openingTime+dt/3.2);
+   const t=openingTime;openness=t*t*t*(t*(t*6-15)+10);
+   if(t===1){openingTime=null;openness=1;window.dispatchEvent(new Event('archive:opening-complete'));}
+  }else{openness+=(openTarget-openness)*a;if(Math.abs(openness-openTarget)<.0001)openness=openTarget;}
+  // Recover an interrupted loader once the page is interactive again.
+  if(!window.archiveIntro?.active&&!openTarget&&document.documentElement.dataset.introPhase==='waiting'){openTarget=1;syncControls();}
+  domeLift+=(domeTarget-domeLift)*a;
+  yaw+=(yawTarget-yaw)*a;tilt+=(tiltTarget-tilt)*a;closeView+=((openTarget&&chapterTarget&&!chapterBusy?closeTarget:0)-closeView)*a;
+  container.parentElement.classList.toggle('detail-view',closeView>.5);
+  const chapterEase=pose.camera;
+  const pageOpen=THREE.MathUtils.clamp(openness/.90,0,1),popOpen=THREE.MathUtils.smoothstep(openness,.92,1)*pose.popup;
+  const framing=THREE.MathUtils.smoothstep(openness,0,1),openingArc=Math.sin(pageOpen*Math.PI);
+  camera.position.copy(closedCamera).lerp(contentsCamera,framing).lerp(fullCamera,chapterEase*framing).lerp(new THREE.Vector3(3.15,4.55+domeLift*.5,7.0+domeLift*1.2),closeView);
+  lookAt.copy(contentsLook).multiplyScalar(framing).lerp(new THREE.Vector3(0,.9,0),chapterEase*framing).lerp(new THREE.Vector3(1.45,1.25+domeLift*.4,.25),closeView);
+  camera.position.multiplyScalar(1+openingArc*.50);lookAt.y+=openingArc*2.0;camera.lookAt(lookAt);
+  leftHinge.rotation.z=-(1-pageOpen)*Math.PI;book.position.x=-2.3*(1-pageOpen);book.rotation.y=yaw-(1-pageOpen)*.10;book.rotation.x=tilt;binding.flex(pageOpen);
+  lp.rotation.x=rp.rotation.x=0;lp.scale.y=rp.scale.y=.001+.999*popOpen;lp.visible=rp.visible=popOpen>.015;
+  chapterInk[0].visible=pose.leaf===1;chapterInk[1].visible=pose.leaf>.5;
+  turningLeaf.visible=pose.leaf>0&&pose.leaf<1;turningLeaf.rotation.z=pose.leaf*Math.PI;
+  const positions=leafGeometry.attributes.position,bow=Math.sin(pose.leaf*Math.PI)*.16;
+  for(let i=0;i<positions.count;i++)positions.setY(i,leafRest[i*3+1]+Math.sin(leafRest[i*3]/4.6*Math.PI)*bow);
+  positions.needsUpdate=true;leafGeometry.computeVertexNormals();
+  dome.position.y=.235+domeLift*1.35;dome.position.x=-.22+domeLift*.65;dome.rotation.z=domeLift*-.13;
+  const showContents=pose.leaf<.49&&openness>.98;
+  contents.style.opacity=showContents?'1':'0';contents.style.visibility=showContents?'visible':'hidden';contents.inert=chapterBusy||!showContents;
+  $('#contents-left').style.opacity=String(1-THREE.MathUtils.smoothstep(pose.leaf,.12,.40));
+  stage.dataset.coverProgress=pageOpen.toFixed(3);
+  stage.dataset.turnProgress=chapterProgress.toFixed(3);
+  stage.dataset.leafProgress=pose.leaf.toFixed(3);stage.dataset.popupProgress=popOpen.toFixed(3);
+  const showChapter=chapterProgress===1&&!chapterBusy&&openness>.95;
+  $('#rose-hotspot').hidden=!showChapter;$('#contents-bookmark').hidden=!showChapter;$('#open-contents').hidden=openness>.05;
+  $('#rose-hotspot').style.opacity=showChapter?'1':'0';$('#rose-hotspot').style.pointerEvents=showChapter?'auto':'none';
+  scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+  if(showContents){projectPage($('#contents-left'),left,-1);projectPage($('#contents-right'),pose.leaf>0?turningLeaf:right,1);}
+  mainRose.getWorldPosition(anchor);anchor.y+=1.35;anchor.x+=.85;anchor.project(camera);
+  const px=(anchor.x*.5+.5)*container.clientWidth,py=(-anchor.y*.5+.5)*container.clientHeight;
+  $('#rose-hotspot').style.left=`${Math.min(container.clientWidth-135,px)}px`;$('#rose-hotspot').style.top=`${py}px`;
+  anchor.set(3.85,.08,2.88);right.localToWorld(anchor);anchor.project(camera);
+  $('#contents-bookmark').style.left=`${Math.min(container.clientWidth-30,Math.max(30,(anchor.x*.5+.5)*container.clientWidth))}px`;
+  $('#contents-bookmark').style.top=`${Math.min(container.clientHeight-135,Math.max(35,(-anchor.y*.5+.5)*container.clientHeight))}px`;
+  stars.forEach((st,i)=>{st.rotation.z=reduced?0:Math.sin(now*.0004+i)*.1;});renderer.render(scene,camera);if(firstFrame){firstFrame=false;window.archiveIntro?.ready('scene');}
+ }
+ requestAnimationFrame(animate);
+}

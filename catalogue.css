@@ -1,0 +1,34 @@
+/* Six paired rows across the book; the large numerals identify archive entries. */
+.book-contents{position:absolute;inset:0;pointer-events:none;z-index:2;transition:opacity .18s}
+.contents-page{position:absolute;width:440px;height:540px;transform-origin:0 0;color:#252c28;pointer-events:auto;backface-visibility:hidden}
+.contents-works{padding:18px 0 14px 24px}.contents-plants{padding:18px 24px 14px 0}
+.toc-heading{height:44px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font:400 13px/1.3 var(--mono)}
+.toc-heading h2{font:inherit;margin:0}.contents-works .toc-heading{padding-right:20px}.contents-plants .toc-heading{padding-left:20px}
+.toc-heading>span:last-child{color:#626a60}.toc-mobile-heading{display:none}
+.chapter-list{list-style:none;padding:0;margin:0}.chapter-list li{height:72px;border-top:1px solid #838a7a}
+.chapter-list li:last-child{border-bottom:1px solid #838a7a}
+.toc-entry{width:100%;height:100%;text-align:left;color:inherit;line-height:1.1;transition:background .22s,color .22s}
+.toc-work{padding:9px 22px 7px 2px;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.toc-work-title{display:block;font:600 23px/1.05 var(--body);letter-spacing:-.045em;max-width:360px}
+
+.toc-specimen{padding:6px 0 5px 20px;display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center}
+.toc-plant-copy{display:flex;flex-direction:column;gap:5px}.toc-plant{font:500 20px/1.15 var(--body);letter-spacing:-.025em}
+.toc-theme{font:400 14px/1.2 var(--body);color:#5b6457}.toc-number{font:600 72px/.85 var(--body);letter-spacing:-.085em;text-align:right;padding-right:4px;font-variant-numeric:tabular-nums}
+.toc-entry:disabled{color:#252c28;cursor:default;pointer-events:none}.book-contents[data-active-entry="01"] [data-entry="01"]{background:#667b5912;color:#3e5b3b}
+.toc-entry:focus-visible{outline:2px solid #3e5b3b;outline-offset:-4px}
+
+.toc-mobile-work{display:none}
+.contents-bookmark{position:absolute;z-index:4;background:#9c5960;color:#fff9ee;width:36px;height:85px;clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%);display:flex;justify-content:center;align-items:flex-start;padding-top:7px;transform:translate(-50%,-15%);box-shadow:0 5px 10px #2222;transition:height .25s,background .25s}.contents-bookmark span{writing-mode:vertical-rl;font-size:12px;letter-spacing:.02em}.contents-bookmark:hover{height:94px;background:#82434c}.contents-bookmark:focus-visible{outline:0;filter:drop-shadow(0 0 3px #20201e)}#open-contents{position:absolute;left:50%;bottom:85px;transform:translateX(-50%);z-index:4;background:#f8f8f5eb;padding:10px 15px}.book-stage:not(.has-3d) .book-contents{position:relative;display:grid;grid-template-columns:1fr 1fr;max-width:900px;margin:30px auto}.book-stage:not(.has-3d) .contents-page{position:relative;width:auto;height:540px;min-height:540px;background:#e7dfc8;transform:none!important}.book-stage:not(.has-3d)[data-book-page=contents] #fallback{display:none}.book-stage:not(.has-3d)[data-book-page=chapter] .contents-bookmark{top:40px;right:20px;left:auto!important}.book-stage:not(.has-3d) .stage-caption{display:none}.book-stage:not(.has-3d){height:auto;min-height:600px}
+
+
+@media(max-width:650px){
+ .contents-works{visibility:hidden;pointer-events:none}.contents-plants{padding:14px 22px}
+ .contents-plants .toc-heading{padding-left:0;height:43px;align-items:baseline}.toc-desktop-label{display:none}.toc-mobile-heading{display:block;font:500 24px/1 var(--body)!important;letter-spacing:-.04em}
+ .toc-specimen{padding:4px 1px;grid-template-columns:minmax(0,1fr) 67px;gap:12px;align-items:center}
+ .toc-number{font-size:55px}.toc-plant-copy{display:block}.toc-mobile-work{display:block;font:600 23px/1 var(--body);letter-spacing:-.04em;margin-bottom:2px}
+ .toc-plant{font:400 16px/1 var(--body)}.toc-theme{display:none}
+ .toc-entry:disabled .toc-number{color:#697060}
+ .contents-bookmark{height:76px;width:30px}.contents-bookmark span{font-size:11px}
+ .book-stage:not(.has-3d) .book-contents{display:block;margin:20px}.book-stage:not(.has-3d) .contents-works{display:none}.book-stage:not(.has-3d) .contents-plants{padding:18px;min-height:540px}
+}
+@media(prefers-reduced-motion:reduce){.book-contents,.toc-entry{transition:none}}
