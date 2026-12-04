@@ -112,12 +112,14 @@ facial lines, and drifting petals avoid the face in both viewing distances.
 The fifth chapter (`#ophelia`) is built in `ophelia-scene.js`. Waterhouse’s
 public-domain 1894 Ophelia is mapped onto a traced paper silhouette with the
 original face, hands and costume. The complete image and provenance are bundled
-and linked from Sources. A layered pointed-arch court and a folded bench frame
-the seated figure. This setting is interpretive staging of Act 4, scene 5.
+and linked from Sources. An open botanical paper bower frames the seated figure,
+with a layered garden floor and a small curved keepsake leaf. This setting is
+interpretive staging of Act 4, scene 5.
 
-Six stylized flower specimens accompany an empty seventh card for the withered
-violets. Click a specimen or use **Next flower** to read its role in the speech.
-Selected paper cards tilt slightly with their plants attached; reduced motion
+Six stylized flowering plants form an asymmetrical paper garden with gently
+cupped, veined petals and a loose ribbon. An empty card stands for the withered
+violets. Click a plant or use **Next flower** to read its role in the speech.
+Selected plants gently expand from their grounded stems; reduced motion
 settles immediately. Selection persists when turning chapters. The UI separates
 the two explicitly stated meanings (rosemary/remembrance, pansies/thoughts)
 from open interpretations and leaves flower recipients unassigned.

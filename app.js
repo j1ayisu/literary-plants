@@ -5,7 +5,7 @@ import {refineLighting,createRoseDisplay,decorateSpread} from './scene-detail.js
 import {createAliceSpread} from './alice-scene.js?v=1';
 import {createPeonySpread} from './peony-scene.js?v=3';
 import {createFallenSpread} from './fallen-scene.js?v=4';
-import {createOpheliaSpread,opheliaFlowers} from './ophelia-scene.js?v=1';
+import {createOpheliaSpread,opheliaFlowers} from './ophelia-scene.js?v=2';
 
 const $=s=>document.querySelector(s);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -15,7 +15,7 @@ const chapters=[
  {id:'alice',entry:'painted',title:'Painted roses',work:'Alice in Wonderland',byline:'Alice’s Adventures in Wonderland<br>Lewis Carroll · 1865<br>The Queen’s garden',aria:'The Queen’s paper garden, with three playing-card gardeners, five white roses and red paint',image:'assets/painted-rose.png'},
  {id:'peony',entry:'peony',title:'The peony',work:'The Peony Pavilion',byline:'The Peony Pavilion · 牡丹亭<br>Tang Xianzu · 1598<br>Scene 10 · The Interrupted Dream',aria:'A paper Chinese garden with a moon gate, Du Liniang, a layered pink peony and a folding pavilion',image:'assets/the-peony.png'},
  {id:'fallen',entry:'fallen',title:'Fallen flowers',work:'Dream of the Red Chamber',byline:'Dream of the Red Chamber · 红楼梦<br>Cao Xueqin · 18th century<br>Chapters 23 &amp; 27',aria:'Lin Daiyu beneath peach branches, with a folded moon-gate garden wall, a Taihu rock, folded bamboo, stepping stones, scattered petals, a stream and a flower grave',image:'assets/fallen-blossom-print.jpg'},
- {id:'ophelia',entry:'ophelia',title:'Ophelia’s flowers',work:'Hamlet',byline:'Hamlet<br>William Shakespeare · c. 1600<br>Act 4, scene 5',aria:'Ophelia in a paper court beside six flower specimens and an empty space for the withered violets',image:'assets/ophelia-waterhouse-1894.jpg'},
+ {id:'ophelia',entry:'ophelia',title:'Ophelia’s flowers',work:'Hamlet',byline:'Hamlet<br>William Shakespeare · c. 1600<br>Act 4, scene 5',aria:'Ophelia framed by curved paper foliage beside a gathering of six flowering plants and an empty card for the withered violets',image:'assets/ophelia-waterhouse-1894.jpg'},
 ];
 const hashPage=()=>Math.max(0,chapters.findIndex(c=>c.id===location.hash.slice(1)));
 let page=window.archiveIntro?.active?0:hashPage(),transition=null,chapterDragging=false;
@@ -345,7 +345,7 @@ function initScene(){
   ophelia.update(dt,reduced,page===5&&!busy);
   scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
   if(showContents){projectPage($('#contents-left'),left,-1);projectPage($('#contents-right'),right,1);}
-  (page===5?ophelia.anchor:page===4?fallen.anchor:page===3?peony.anchor:page===2?alice.anchor:mainRose).getWorldPosition(anchor);anchor.y+=page===5?.72:page===4?.22:page===3?.65:page===2?1.25:1.35;anchor.x+=page>=2?1.1:.85;anchor.project(camera);
+  (page===5?ophelia.anchor:page===4?fallen.anchor:page===3?peony.anchor:page===2?alice.anchor:mainRose).getWorldPosition(anchor);anchor.y+=page===5?1.12:page===4?.22:page===3?.65:page===2?1.25:1.35;anchor.x+=page>=2?1.1:.85;anchor.project(camera);
   const px=(anchor.x*.5+.5)*container.clientWidth,py=(-anchor.y*.5+.5)*container.clientHeight;
   $('#rose-hotspot').style.left=`${Math.max(10,Math.min(container.clientWidth-(innerWidth<=650?45:page>=2?220:135),px))}px`;$('#rose-hotspot').style.top=`${py}px`;
   anchor.set(3.85,.08,2.88);right.localToWorld(anchor);anchor.project(camera);
