@@ -6,7 +6,7 @@ import {createAliceSpread} from './alice-scene.js?v=1';
 import {createPeonySpread} from './peony-scene.js?v=3';
 import {createFallenSpread} from './fallen-scene.js?v=4';
 import {createOpheliaSpread,opheliaFlowers} from './ophelia-scene.js?v=2';
-import {createDaffodilSpread} from './daffodil-scene.js?v=1';
+import {createDaffodilSpread} from './daffodil-scene.js?v=2';
 
 const $=s=>document.querySelector(s);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,7 +17,7 @@ const chapters=[
  {id:'peony',entry:'peony',title:'The peony',work:'The Peony Pavilion',byline:'The Peony Pavilion · 牡丹亭<br>Tang Xianzu · 1598<br>Scene 10 · The Interrupted Dream',aria:'A paper Chinese garden with a moon gate, Du Liniang, a layered pink peony and a folding pavilion',image:'assets/the-peony.png'},
  {id:'fallen',entry:'fallen',title:'Fallen flowers',work:'Dream of the Red Chamber',byline:'Dream of the Red Chamber · 红楼梦<br>Cao Xueqin · 18th century<br>Chapters 23 &amp; 27',aria:'Lin Daiyu beneath peach branches, with a folded moon-gate garden wall, a Taihu rock, folded bamboo, stepping stones, scattered petals, a stream and a flower grave',image:'assets/fallen-blossom-print.jpg'},
  {id:'ophelia',entry:'ophelia',title:'Ophelia’s flowers',work:'Hamlet',byline:'Hamlet<br>William Shakespeare · c. 1600<br>Act 4, scene 5',aria:'Ophelia framed by curved paper foliage beside a gathering of six flowering plants and an empty card for the withered violets',image:'assets/ophelia-waterhouse-1894.jpg'},
- {id:'daffodils',entry:'daffodils',title:'The daffodils',work:'Daffodils',byline:'I Wandered Lonely as a Cloud<br>William Wordsworth<br>1807 · revised 1815',aria:'A layered paper lake and distant hills beside a woodland tree, golden daffodils, and a folding poetry leaf',image:'assets/wandered.jpg'},
+ {id:'daffodils',entry:'daffodils',title:'The daffodils',work:'Daffodils',byline:'I Wandered Lonely as a Cloud<br>William Wordsworth<br>1807 · revised 1815',aria:'A layered paper lake and distant hills beside a woodland tree, layered Redouté botanical paper daffodils, and a folding poetry leaf',image:'assets/wandered.jpg'},
 ];
 const hashPage=()=>Math.max(0,chapters.findIndex(c=>c.id===location.hash.slice(1)));
 let page=window.archiveIntro?.active?0:hashPage(),transition=null,chapterDragging=false;

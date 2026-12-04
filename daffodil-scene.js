@@ -1,67 +1,81 @@
 import * as THREE from './assets/three.module.js';
-import {mergeGeometries} from './assets/vendor/utils/BufferGeometryUtils.js';
 
 // An interpretive paper landscape, based on the 1815 text, not a reconstructed view.
 const TAU=Math.PI*2;
 const paper=c=>new THREE.MeshStandardMaterial({color:c,roughness:1,side:THREE.DoubleSide,envMapIntensity:.10});
 const sage=paper(0x869a70),leafMat=paper(0x667f58),stemMat=paper(0x6e8050),cream=paper(0xeee7ce),gold=paper(0xc5a04b);
-const flowerMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,side:THREE.DoubleSide,envMapIntensity:.16,emissive:0xeedb9d,emissiveIntensity:.18});
 const mesh=(parent,g,m,at=[0,0,0])=>{const o=new THREE.Mesh(g,m);o.position.set(...at);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;};
 const curve=points=>new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
 const tube=(parent,points,r=.012,mat=stemMat)=>mesh(parent,new THREE.TubeGeometry(curve(points),20,r,5,false),mat);
 function cut(parent,shape,mat,at=[0,0,0],depth=.016){return mesh(parent,new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:30}),mat,at);}
-function tint(g,color){
- const c=new THREE.Color(color),p=g.attributes.position,a=[];for(let i=0;i<p.count;i++)a.push(c.r,c.g,c.b);
- g.setAttribute('color',new THREE.Float32BufferAttribute(a,3));g.deleteAttribute('uv');return g.index?g.toNonIndexed():g;
-}
-function flowerGeometry(){
- const parts=[];
- for(let k=0;k<6;k++){
-  const p=[],colors=[],indices=[],rows=16,cols=8,a=k*TAU/6+.05*Math.sin(k*2),base=new THREE.Color(0xdbc86d),rim=new THREE.Color(0xfff4b5);
-  for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++){
-   const t=i/rows,u=j/cols*2-1,w=.118*Math.pow(Math.sin(Math.PI*t),.66)*(1+.04*Math.sin(t*27));
-   const x=u*w,y=.027+t*.30,z=-.027*Math.sin(Math.PI*t)+.056*t*t+.016*u*u*Math.sin(Math.PI*t);
-   p.push(x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a),z);
-   const col=base.clone().lerp(rim,.35+t*.65);col.multiplyScalar(1-.055*Math.pow(Math.max(0,Math.cos(u*25+t*5)),18)*(1-t));colors.push(col.r,col.g,col.b);
-   if(i<rows&&j<cols){const q=i*(cols+1)+j;indices.push(q,q+1,q+cols+1,q+1,q+cols+2,q+cols+1);}
+// The complete Redouté scan stays unchanged. Image-space outlines become actual
+// paper geometry, with source UVs retained through every fold and curve.
+const botanicalOutlines={
+ flower:[[625,176],[614,169],[601,173],[586,172],[565,191],[553,194],[569,202],[589,222],[600,245],[608,267],[610,279],[595,276],[578,266],[561,253],[539,246],[528,269],[508,294],[488,311],[465,320],[468,307],[468,288],[458,281],[450,285],[442,284],[437,277],[425,282],[423,275],[415,277],[412,272],[404,275],[404,265],[393,264],[397,250],[389,248],[394,231],[392,223],[398,217],[385,214],[371,208],[358,198],[365,192],[371,181],[389,174],[404,170],[416,160],[430,155],[449,153],[465,158],[451,145],[440,132],[436,118],[432,88],[448,94],[464,105],[481,117],[493,134],[504,153],[508,159],[514,142],[527,131],[537,125],[540,119],[546,111],[554,107],[571,103],[569,113],[573,126],[576,137],[574,151],[569,166],[562,181],[571,166],[580,156],[591,150],[602,148],[613,151],[621,160],[627,170]],
+ corona:[[482,169],[502,166],[518,173],[531,184],[533,197],[527,210],[513,222],[493,236],[489,240],[486,244],[488,252],[484,255],[487,260],[481,263],[485,267],[474,269],[473,281],[461,276],[451,285],[443,282],[439,275],[426,282],[424,275],[415,278],[413,271],[405,276],[406,266],[395,264],[399,252],[390,248],[395,232],[393,223],[400,218],[393,213],[406,207],[402,203],[415,201],[413,192],[425,194],[436,184],[445,196],[453,188],[458,193],[469,192]],
+ leftLeaf:[[560,1004],[558,873],[555,790],[546,733],[529,695],[509,656],[490,623],[472,589],[455,552],[439,514],[430,478],[425,445],[426,420],[439,433],[454,460],[470,502],[493,555],[520,610],[544,655],[556,699],[566,744],[571,798],[568,905],[565,1004]],
+ rightLeaf:[[552,1005],[579,935],[614,862],[654,786],[694,713],[735,641],[776,573],[815,510],[851,457],[880,393],[861,404],[839,427],[809,472],[778,521],[743,581],[707,648],[669,719],[633,791],[597,870],[567,946]],
+ uprightLeaf:[[552,1005],[588,953],[626,901],[659,849],[690,787],[719,711],[746,623],[769,534],[787,444],[787,423],[777,435],[768,464],[747,536],[724,611],[695,688],[665,762],[634,830],[599,902],[567,966]]
+};
+function botanicalAssets(){
+ let finish;
+ const ready=new Promise(resolve=>{finish=resolve;});
+ const map=new THREE.TextureLoader().load('./assets/daffodil-redoute.jpg',()=>{
+  document.getElementById('scene').dataset.daffodilIllustration='loaded';finish();
+ },undefined,()=>{
+  document.getElementById('scene').dataset.daffodilIllustration='failed';finish();
+ });
+ map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
+ const print=new THREE.MeshBasicMaterial({map,side:THREE.DoubleSide,toneMapped:false});
+ const backing=paper(0xe9e3ca),geometries={};
+ function geometry(name,cx,bottom,unit,bend){
+  const points=botanicalOutlines[name];
+  const flat=new THREE.ShapeGeometry(new THREE.Shape(points.map(([x,y])=>new THREE.Vector2(x,y))));
+  const pos=flat.attributes.position,idx=flat.index,vertices=[],uvs=[];
+  // Subdivide before bending so long leaves retain a continuous paper curve.
+  function vertex(a,b,c,u,v){
+   const x=a.x+(b.x-a.x)*u+(c.x-a.x)*v,y=a.y+(b.y-a.y)*u+(c.y-a.y)*v;
+   const px=(x-cx)*unit,py=(bottom-y)*unit;
+   vertices.push(px,py,bend(px,py));uvs.push(x/1000,1-y/(5504/3944*1000));
   }
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.setIndex(indices);g.computeVertexNormals();parts.push(g.toNonIndexed());
+  for(let i=0;i<idx.count;i+=3){
+   const a=new THREE.Vector3().fromBufferAttribute(pos,idx.getX(i)),b=new THREE.Vector3().fromBufferAttribute(pos,idx.getX(i+1)),c=new THREE.Vector3().fromBufferAttribute(pos,idx.getX(i+2)),n=5;
+   for(let r=0;r<n;r++)for(let q=0;q<n-r;q++){
+    vertex(a,b,c,r/n,q/n);vertex(a,b,c,(r+1)/n,q/n);vertex(a,b,c,r/n,(q+1)/n);
+    if(q<n-r-1){vertex(a,b,c,(r+1)/n,q/n);vertex(a,b,c,(r+1)/n,(q+1)/n);vertex(a,b,c,r/n,(q+1)/n);}
+   }
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));g.computeVertexNormals();flat.dispose();return g;
  }
- // An open corona: flared trumpet with a finely ruffled rim and visible interior.
- const p=[],colors=[],indices=[],rows=15,sides=48;
- for(let i=0;i<=rows;i++)for(let j=0;j<=sides;j++){
-  const t=i/rows,a=j/sides*TAU,r=.062+.035*t+.046*Math.pow(t,5)+.008*Math.sin(a*12)*t*t;
-  p.push(Math.cos(a)*r,Math.sin(a)*r,.015+.255*t+.012*Math.sin(a*6)*Math.pow(t,5));
-  const c=new THREE.Color(0xe1a633).lerp(new THREE.Color(0xffe67b),t*.82);c.multiplyScalar(.95+.05*Math.cos(a*12));colors.push(c.r,c.g,c.b);
-  if(i<rows&&j<sides){const q=i*(sides+1)+j;indices.push(q,q+1,q+sides+1,q+1,q+sides+2,q+sides+1);}
- }
- const corona=new THREE.BufferGeometry();corona.setAttribute('position',new THREE.Float32BufferAttribute(p,3));corona.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));corona.setIndex(indices);corona.computeVertexNormals();parts.push(corona.toNonIndexed());
- const throat=new THREE.SphereGeometry(.062,16,8);throat.scale(1,1,.20);throat.translate(0,0,.025);parts.push(tint(throat,0xedc352));
- for(let k=0;k<6;k++){
-  const a=k*TAU/6,x=Math.cos(a)*.025,y=Math.sin(a)*.025;
-  parts.push(tint(new THREE.TubeGeometry(curve([[x,y,.03],[x*.8,y*.8,.16]]),3,.0025,4,false),0xf1d885));
-  const tip=new THREE.SphereGeometry(.008,6,4);tip.translate(x*.8,y*.8,.16);parts.push(tint(tip,0xe7b746));
- }
- const g=mergeGeometries(parts,false);parts.forEach(p=>p.dispose());g.computeBoundingSphere();return g;
+ geometries.flower=geometry('flower',622,175,.0042,(x,y)=>.09*x*x+.025*Math.sin(y*8));
+ geometries.corona=geometry('corona',622,175,.0042,(x,y)=>.09*x*x+.025*Math.sin(y*8)+.022+.065*Math.max(0,Math.min(1,(-x-.38)/.45)));
+ for(const name of ['leftLeaf','rightLeaf','uprightLeaf'])geometries[name]=geometry(name,558,1004,.0032,(x,y)=>.11*Math.sin(y*1.7)+.045*x*x);
+ return {ready,print,backing,geometries};
 }
-function strap(parent,height,lean,angle,width=.052){
- const g=new THREE.PlaneGeometry(1,1,4,20),p=g.attributes.position;
- for(let i=0;i<p.count;i++){
-  const t=p.getY(i)+.5,u=p.getX(i)*2,w=width*Math.pow(Math.sin(Math.PI*t),.38);
-  p.setXYZ(i,lean*t*t+u*w,t*height,.08*Math.sin(Math.PI*t)-Math.abs(u)*.025);
- }
- g.computeVertexNormals();const m=mesh(parent,g,leafMat);m.rotation.y=angle;return m;
+function paperLayer(parent,geo,art){
+ const group=new THREE.Group();parent.add(group);
+ const back=mesh(group,geo,art.backing);back.position.z=-.008;
+ const ink=mesh(group,geo,art.print);ink.receiveShadow=false;
+ return ink;
 }
-function addFlower(parent,geo,x,z,height,scale,angle,phase){
- const g=new THREE.Group();g.position.set(x,.045,z);parent.add(g);
- const lean=.14*Math.sin(phase),y=height;
- tube(g,[[0,0,0],[lean*.30,y*.60,-.06],[lean,y+.07,-.08],[lean+.06,y,.02]],.014);
- const bloom=mesh(g,geo,flowerMat,[lean+.06,y,.045]);bloom.scale.setScalar(scale);bloom.rotation.set(-.20+.09*Math.sin(phase),angle,.07*Math.sin(phase*2));
- for(let k=0;k<3;k++)strap(g,height*(.60+.08*(k%2)),(k-1)*.35+.08,angle+k*1.9,.047+(k%2)*.012);
- // A slim, papery spathe behind the nodding head.
- const sheath=new THREE.Shape();sheath.moveTo(-.03,0);sheath.quadraticCurveTo(-.13,.22,-.04,.35);sheath.quadraticCurveTo(.10,.13,.03,0);sheath.closePath();
- const sp=cut(g,sheath,paper(0xc5b486),[lean-.01,y-.07,-.07],.007);sp.rotation.z=-.45;sp.scale.setScalar(scale*.66);
- return {root:g,head:bloom,phase};
+function addFlower(parent,art,x,z,height,size,angle,phase,mirror=false,hero=false){
+ const root=new THREE.Group();root.position.set(x,.075,z);parent.add(root);
+ const plant=new THREE.Group();plant.rotation.y=angle;plant.scale.x=mirror?-1:1;root.add(plant);
+ const lean=.13*Math.sin(phase);
+ tube(plant,[[0,0,0],[lean*.40,height*.40,-.025],[lean,height*.83,0],[lean,height,.005]],hero?.015:.010);
+ const head=new THREE.Group();head.position.set(lean,height,0);head.scale.setScalar(size);head.rotation.set(-.08+.09*Math.sin(phase),.05*Math.sin(phase),.09*Math.sin(phase*1.3));plant.add(head);
+ const bloom=paperLayer(head,art.geometries.flower,art);
+ if(hero)paperLayer(head,art.geometries.corona,art);
+ for(const [i,name]of ['leftLeaf','rightLeaf','uprightLeaf'].entries()){
+  const g=new THREE.Group();plant.add(g);const s=height*.46*(i===2?.90:1);
+  g.scale.set(s,s,s);g.rotation.y=(i-1)*.24;g.rotation.z=(i-1)*.04+.025*Math.sin(phase);g.position.z=(i-1)*.065;
+  paperLayer(g,art.geometries[name],art);
+ }
+ if(hero){
+  const tab=new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(.16,0),new THREE.Vector2(0,.31)]);
+  const foot=cut(root,tab,cream,[.015,0,-.035],.01);foot.rotation.y=Math.PI/2;
+ }
+ return {root,head:bloom,phase,rest:root.rotation.z,hero};
 }
 function groundShape(w,d){
  const s=new THREE.Shape();s.moveTo(-w*.48,0);s.bezierCurveTo(-w*.52,d*.28,-w*.20,d*.45,w*.10,d*.38);s.bezierCurveTo(w*.42,d*.33,w*.54,-d*.10,w*.37,-d*.30);s.bezierCurveTo(w*.15,-d*.45,-w*.29,-d*.28,-w*.48,0);return s;
@@ -141,11 +155,15 @@ export function createDaffodilSpread(left,right){
  ground(rp,.10,.14,3.28,2.95,0xe9e6c8,.076,-.23);
  // A distant shore joins the blue lake to the flower-covered right page.
  ridge(rp,[[-2.08,.08],[-1.50,.32],[-.9,.24],[-.20,.53],[.45,.29],[1.10,.41],[1.95,.08]],[0,.025,-1.92],0xb0bd93);
- const geo=flowerGeometry(),flowers=[];
- const rightPlants=[[-1.45,-1.30,1.05,.66,-.3],[-.85,-1.25,1.40,.80,.15],[-.16,-1.55,1.15,.73,-.23],[.54,-1.27,1.61,.82,.3],[1.14,-1.23,1.35,.73,-.12],[1.63,-.91,.96,.67,.38],[-1.52,-.51,1.42,.92,-.42],[-.70,-.35,1.80,1.1,.12],[.10,-.55,2.16,1.22,-.25],[.85,-.30,1.91,1.14,.32],[1.52,-.04,1.50,.93,.14],[-1.15,.29,1.25,.90,-.27],[-.33,.22,1.61,1.06,.18],[.38,.39,1.35,.94,-.18],[1.13,.66,1.15,.80,.3],[-1.35,1.04,.79,.69,-.4],[-.65,1.08,1.10,.94,.02],[.10,1.18,.85,.78,-.1],[.67,1.33,.72,.65,.4],[1.51,.94,.65,.58,.1]];
- rightPlants.forEach(([x,z,h,s,a],i)=>flowers.push(addFlower(rp,geo,x,z,h,s,a,i*1.17)));
- for(const [i,[x,z,h,s]]of [[-1.72,.73,.92,.68],[-1.25,.40,1.23,.83],[-.88,.83,.75,.61],[-1.58,1.24,.62,.52],[1.48,-.57,.69,.47]].entries())flowers.push(addFlower(lp,geo,x,z,h,s,.12,i*1.8+25));
- const leaf=memoryLeaf(lp),hitTargets=[...flowers.map(f=>f.head),...leaf.targets];
+ const art=botanicalAssets(),flowers=[];
+ // Loose back-to-front drifts leave air around five foreground specimens.
+ const distant=[[-1.45,-1.38,.91,.47,-.20,false],[-.82,-1.56,1.18,.55,.32,true],[-.20,-1.42,.99,.46,-.32,false],[.48,-1.50,1.28,.55,.20,true],[1.21,-1.26,1.02,.46,-.22,false],[1.66,-.87,.72,.39,.38,true]];
+ distant.forEach(([x,z,h,s,a,m],i)=>flowers.push(addFlower(rp,art,x,z,h,s,a,i*1.7,m)));
+ const foreground=[[-1.15,-.10,1.61,.93,-.15,false],[-.28,-.42,2.16,1.14,.10,false],[.59,.02,1.92,1.05,-.15,true],[1.28,.50,1.35,.85,.24,true],[-.51,.99,1.26,.93,.12,false]];
+ foreground.forEach(([x,z,h,s,a,m],i)=>flowers.push(addFlower(rp,art,x,z,h,s,a,2+i*1.45,m,true)));
+ for(const [i,[x,z,h,s,m]]of [[-1.49,.42,1.27,.70,false],[-1.07,.89,.91,.58,true],[1.54,-.72,.66,.35,false]].entries())flowers.push(addFlower(lp,art,x,z,h,s,.06,i*1.8+25,m));
+ const leaf=memoryLeaf(lp),hitTargets=[...leaf.targets];
+ for(const f of flowers)f.root.traverse(o=>{if(o.isMesh)hitTargets.push(o);});
  const constellation=new THREE.Group();rp.add(constellation);
  for(const [i,[x,y,z,r]]of [[-1.44,2.33,-1.2,.066],[-.91,2.78,-1.14,.085],[-.28,3.07,-1.22,.095],[.46,2.83,-1.05,.072],[1.10,2.48,-.9,.078],[1.60,2.02,-.75,.054]].entries()){
   star(constellation,x,y,z,r);
@@ -160,10 +178,10 @@ export function createDaffodilSpread(left,right){
   if(!reduced)time+=Math.min(dt,.05);
   leaf.hinge.rotation.x=-Math.PI/2+progress*.98;leaf.tab.scale.y=.015+progress*.985;
   constellation.visible=progress>.01;constellation.scale.y=.001+.999*progress;
-  for(const f of flowers){f.root.rotation.z=reduced?0:Math.sin(time*.8+f.phase)*(.012+progress*.024);f.root.rotation.x=reduced?0:Math.sin(time*.64+f.phase)*.009;}
+  for(const f of flowers){f.root.rotation.z=f.rest+(reduced?0:Math.sin(time*.65+f.phase)*(.009+progress*.014));f.root.rotation.x=reduced?0:Math.sin(time*.49+f.phase)*.006;}
   document.getElementById('exhibition').dataset.daffodilProgress=progress.toFixed(3);
  }
  update(0,true,true);
- return {left:lp,right:rp,anchor,hitTargets,ready:Promise.resolve(),toggle,isMemory:()=>memory,update,
+ return {left:lp,right:rp,anchor,hitTargets,ready:art.ready,toggle,isMemory:()=>memory,update,
   activateHit(object){if(hitTargets.includes(object)){toggle();return true;}return false;}};
 }

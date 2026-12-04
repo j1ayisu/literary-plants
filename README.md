@@ -134,9 +134,12 @@ reverse/cancel gestures, boundary navigation and reduced-motion settling.
 
 The sixth chapter opens at `#daffodils`. `daffodil-scene.js` builds an original
 paper landscape with a blue-green lake, layered hills, a woodland tree, cloud
-cutouts and 25 cream-and-gold flowers. Each flower has six softly cupped tepals,
-an open ruffled trumpet, stamens, a papery spathe and narrow strap leaves.
-Foreground flowers are larger; the distant shore uses smaller flowers.
+cutouts and fourteen botanical paper flowers. Redouté’s public-domain
+Narcissus pseudonarcissus plate supplies the original painted flower heads and
+leaves. The unchanged scan is mapped onto traced, gently curved silhouettes.
+Five foreground specimens have raised trumpet layers; nine smaller flowers form
+loose drifts on the shore. Every specimen varies in height, angle and scale.
+Paper supports and soft movement tie the layered imagery to the pop-up book.
 
 Click a flower or the poetry leaf, or use **Recall the flowers**, to unfold the
 last four lines of the 1815 poem and raise delicate paper stars above the meadow.
@@ -147,8 +150,10 @@ to their page groups and collapse before a sheet turns.
 
 The scenery is interpretive and does not claim to reconstruct Ullswater.
 Botanical and literary sources are listed in Sources and MODEL-CREDITS.txt.
-No new downloaded image/model or generated character is used. The existing
-Index artifact and analysis stay intact, including its unresolved image credit.
+The Redouté source is bundled as `assets/daffodil-redoute.jpg` and credited in
+Sources. The existing Index artifact and analysis stay intact, including its
+unresolved image credit. The paper flower tutorial is a construction reference;
+its photographs and paid templates are not included.
 
 All six desktop/mobile contents entries, direct hashes, Prev/Next, horizontal
 dragging, bookmark return and Index-to-Display links are connected. The final
