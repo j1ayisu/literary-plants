@@ -6,7 +6,7 @@ A digital archive for UCLA DH 150, with a three-dimensional pop-up book and six 
 
 - `index.html` is Display, with the closed-book opening, numbered contents, the Little Prince chapter, the Alice rose-painting chapter, and The Peony Pavilion.
 - `archive.html` is Index, with six illustrated entries, introductions and curatorial readings. Image credits are in the Sources & credits panel.
-- Three 3D chapters are built: The Little Prince, Alice’s Adventures in Wonderland, and The Peony Pavilion. Three further pop-up chapters remain in preparation. The Index contains the six archive entries and recorded AI analysis.
+- Four 3D chapters are built: The Little Prince, Alice’s Adventures in Wonderland, The Peony Pavilion, and Dream of the Red Chamber. Two further pop-up chapters remain in preparation. The Index contains the six archive entries and recorded AI analysis.
 
 ## Run locally
 
@@ -54,7 +54,7 @@ The original Saint-Exupéry illustration, AI-assisted cutout, detailed Mint rose
 
 ## Alice pop-up chapter
 
-The Display includes three playable chapters: `#prince`, `#alice`, and `#peony`. Contents, Prev/Next, arrow keys, horizontal drags, and the bookmark work across all three chapters. Each turn folds the current exhibit completely, turns a bowed paper leaf, then unfolds the destination. Short or cancelled drags return to the starting chapter. The opening still stops at Contents.
+The Display includes four playable chapters: `#prince`, `#alice`, `#peony`, and `#fallen`. Contents, Prev/Next, arrow keys, horizontal drags, and the bookmark work across all four chapters. Each turn folds the current exhibit completely, turns a bowed paper leaf, then unfolds the destination. Short or cancelled drags return to the starting chapter. The opening still stops at Contents.
 
 Alice’s chapter is an original procedural paper garden: three spade-card gardeners (Two, Five and Seven), a layered hedge arch, a chessboard path, a branching tree with five curved-petal white roses, paint pots, and brushes. Click a rose or use **Paint a rose** to apply red paint. **Start again** restores the white flowers. Painting state is retained when changing chapters within the current page, and resets on reload. The accessible controls provide the same interaction without precise 3D pointing. Index links open the matching chapter.
 
@@ -66,7 +66,7 @@ Validation: `node --test chapter-motion.test.mjs`. Serve this directory with `py
 
 `peony-scene.js` creates a paper moon gate, willow, Du Liniang with a silk fan, a detailed peony flower head, garden rocks, and a small folding pavilion. The flower uses Mint’s CC0 Pink Peony Flower GLB with its original UVs and transformed smooth normals; `peony-geometry.js` isolates the head, spreads the petals and lowers the center beneath the pavilion floor. The willow is an AI-generated watercolor paper cutout. The figures use Dai Dunbang’s 1984 T.99 stamp paintings (Garden Stroll and The Interrupted Dream), reproduced by Xinmin Weekly on 18 November 2022: https://www.sohu.com/a/607354484_318740. Unchanged source photographs are mapped onto traced paper silhouettes, preserving the original faces, costumes and poses. A procedural paper flower remains as a load-failure fallback. **Enter the dream**, or clicking the flower, pavilion, moon or butterfly, gently expands the bloom and reveals two dream figures and a rising paper moon. **Return to the garden** reverses the scene. These are interpretive designs for Scene 10; the existing Index source image and research remain unchanged. Dream state persists across chapters until reload. Reduced motion removes the unfolding animation. The accessible button provides the same interaction as the 3D targets.
 
-The transition regression checks cover all twelve routes among Contents and the three built chapters, including cancellation and reversal.
+The transition regression checks cover all twenty routes among Contents and the four built chapters, including cancellation and reversal.
 
 ### Peony model source
 
@@ -75,3 +75,20 @@ The transition regression checks cover all twelve routes among Contents and the 
 - Original: `assets/peony-mint.glb`, 1,745,712 bytes, 19,142 triangles, embedded textures.
 - Adaptation: retain triangles above local Y=0.28, compact positions/normals/UVs, normalize the head to width 2.75 before spreading it by 1.18, lower its center, transform normals with the inverse Jacobian, and use a nonmetallic petal material with restrained sheen. The source GLB stays unmodified. The pavilion is grounded at local Y=0.28 above the flattened inner petals.
 - Check geometry: `node --test peony-geometry.test.mjs`.
+
+## Dream of the Red Chamber
+
+The fourth chapter opens at #fallen. fallen-scene.js stages Daiyu beneath
+tapered paper peach branches, opposite a stream, low landscape layers, a
+folded page of the Flower Burial Song and a small flower grave.
+**Gather the fallen petals** brings scattered petals into the flower bed;
+the same button reverses the movement. Clicking Daiyu or the flower grave
+offers the same action. Reduced motion settles the petals immediately.
+State persists when turning chapters, and resets on page reload.
+
+The figure preserves Dai Dunbang’s published painting, reproduced by Xinmin
+Evening News on 31 January 2024. The complete source remains unchanged in
+assets/daiyu-dai-dunbang-xinmin.jpg; its pixels are mapped onto traced
+Three.js geometry. No character image was generated or repainted.
+The historical source, modern display staging, and existing Index image
+are separately credited in Sources. Grief and mortality carry a content note.

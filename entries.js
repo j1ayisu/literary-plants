@@ -58,7 +58,7 @@ export const items = [
 
  {id:'fallen',name:'Fallen flowers',names:'Peach blossom (Prunus persica) and other spring flowers',work:'Dream of the Red Chamber',author:'Cao Xueqin',year:'18th century',
   scene:'Chapters 23 and 27 · “Flower Burial Song”',
-  theme:'Grief & impermanence',warning:'Content note: grief and mortality.',
+  theme:'Grief & impermanence',ready:true,chapter:'fallen',warning:'Content note: grief and mortality.',
   image:'assets/fallen-blossom-print.jpg',imageAlt:'Ink-and-colour painting of Lin Daiyu bowing her head among fallen petals, a flower hoe and silk pouch in hand, beneath misty hills',caption:'Dai Dunbang, Lin Daiyu burying fallen flowers<br>Print via Daiist Style',
   copy:'Fallen blossoms draw attention to beauty, loss, and what we choose to preserve.',
   question:'What does it mean to care for something that has already fallen?',

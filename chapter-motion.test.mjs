@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {transitionPose,advanceTransition,dragDestination,commitDrag} from './chapter-motion.js';
 
-const routes=Array.from({length:4},(_,from)=>Array.from({length:4},(_,to)=>[from,to])).flat().filter(([from,to])=>from!==to);
+const routes=Array.from({length:5},(_,from)=>Array.from({length:5},(_,to)=>[from,to])).flat().filter(([from,to])=>from!==to);
 function safePose(p,from,to){
  const pose=transitionPose(p,from,to);
  for(const value of [pose.fromPopup,pose.toPopup,pose.leaf,pose.camera])assert(value>=0&&value<=1);
@@ -13,7 +13,7 @@ function safePose(p,from,to){
  assert(!(pose.fromPopup>0&&pose.toPopup>0),'Only one chapter may be raised');
  return pose;
 }
-test('all twelve routes keep raised props clear of a turning sheet',()=>{
+test('all twenty routes keep raised props clear of a turning sheet',()=>{
  for(const [from,to]of routes)for(let i=0;i<=10000;i++)safePose(i/10000,from,to);
 });
 test('destination, direction, camera and source remain correct at either end',()=>{
@@ -36,10 +36,10 @@ test('cancelled, completed and rapidly reversed drags settle safely at 20–120 
  }
 });
 test('navigation stops at contents and the last built chapter',()=>{
- assert.equal(dragDestination(0,100,3),0);assert.equal(dragDestination(0,-100,3),1);
- assert.equal(dragDestination(1,-100,3),2);assert.equal(dragDestination(1,100,3),0);
- assert.equal(dragDestination(2,-100,3),3);assert.equal(dragDestination(2,100,3),1);
- assert.equal(dragDestination(3,-100,3),3);assert.equal(dragDestination(3,100,3),2);
+ for(let page=0;page<5;page++){
+  assert.equal(dragDestination(page,100,4),Math.max(0,page-1));
+  assert.equal(dragDestination(page,-100,4),Math.min(4,page+1));
+ }
 });
 test('short/cancelled gestures return, deliberate drags and flicks commit',()=>{
  assert.equal(commitDrag(.1,20,0),false);assert.equal(commitDrag(.4,100,0),true);

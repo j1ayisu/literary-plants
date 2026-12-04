@@ -31,3 +31,12 @@
 .dream-hint{display:block;font-size:.75rem;color:var(--muted);margin-top:6px;}
 .no-webgl .peony-controls{display:none;}
 @media(max-width:650px){.peony-controls{top:17px;left:0;right:0;max-width:none;text-align:center;}.peony-controls .label,.dream-hint{display:none;}#enter-dream{margin:4px 0 6px;}#dream-status{font-size:.75rem;}}
+
+/* The fourth chapter keeps the action and content note outside the paper garden. */
+.fallen-controls{position:absolute;top:28px;right:0;z-index:3;text-align:right;max-width:310px}
+.fallen-controls .label{font-size:.75rem;letter-spacing:.05em;color:#676f67}
+#gather-petals{font-size:.875rem;color:#845763;text-decoration-color:#84576370;margin:10px 0 8px;padding:4px 0}
+#fallen-status{font-size:.8125rem;color:var(--muted)}
+.fallen-warning{display:block;font-size:.75rem;color:var(--muted);margin-top:7px}
+.no-webgl .fallen-controls{display:none}
+@media(max-width:650px){.fallen-controls{top:12px;left:0;right:0;max-width:none;text-align:center}.fallen-controls .label{display:none}#gather-petals{margin:3px 0 6px}#fallen-status,.fallen-warning{font-size:.75rem}}
