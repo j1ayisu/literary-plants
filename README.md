@@ -4,9 +4,9 @@ A digital archive for UCLA DH 150, with a three-dimensional pop-up book and six 
 
 ## Website
 
-- `index.html` is Display, with the closed-book opening, numbered contents and the Little Prince chapter.
+- `index.html` is Display, with the closed-book opening, numbered contents, the Little Prince chapter and the Alice rose-painting chapter.
 - `archive.html` is Index, with six illustrated entries, introductions and curatorial readings. Image credits are in the Sources & credits panel.
-- Only the Little Prince 3D chapter is built. Other entries are curatorial drafts. The AI experiment is still a proposal.
+- Two 3D chapters are built: The Little Prince and Alice’s Adventures in Wonderland. Four further pop-up chapters remain in preparation. The Index contains the six archive entries and recorded AI analysis.
 
 ## Run locally
 
@@ -18,17 +18,11 @@ python3 -m http.server 8000
 
 Open http://localhost:8000/. Opening HTML directly from the filesystem will not load all module and model assets correctly.
 
-## Private access and editing
+## Publishing and editing
 
-The website files are stored at the repository root. Keep `assets/` and its subfolders intact when downloading or editing the project.
+The live site is https://j1ayisu.github.io/literary-plants/. GitHub Pages publishes the website from the root of `main`; changes to that branch trigger a deployment. The repository and website are public. Editing requires the owner or an invited GitHub collaborator; no ChatGPT account is needed.
 
-Keep this repository **Private**. It is the shared source for the project owner and explicitly invited collaborators. Do not enable public GitHub Pages for this private collaboration workflow. Private repository visibility alone does not make a published GitHub Pages website private.
-
-In **Settings → Collaborators → Add people**, invite the project partner by their GitHub username or email. Once accepted, they can edit the project files. Use ordinary collaborator/write access; repository administration is not needed for editing.
-
-The collaborator only needs their GitHub account to access and edit this repository. No ChatGPT account or email is required for this workflow. To preview the interactive book, download or clone the repository and run the local server described above.
-
-Changes committed here do not automatically update the existing ChatGPT Sites website. After reviewing changes, the site owner must separately publish the updated version while preserving the site's restricted audience. Local preview is available to each collaborator using the command above.
+Keep `assets/` and its subfolders intact. Pull the latest changes before editing and use a branch or pull request when collaborating on the same files. Preview changes locally before publishing. This repository does not automatically update the older ChatGPT Sites copy.
 
 ## File guide
 
@@ -40,7 +34,8 @@ Changes committed here do not automatically update the existing ChatGPT Sites we
 | Index layout and image placeholders | `archive.css` |
 | Sources, credits and AI method notes | `readings.js` |
 | Book scene and gestures | `app.js` |
-| Page-turn sequencing | `book-motion.js` |
+| Page-turn sequencing | `chapter-motion.js` (current); `book-motion.js` (legacy) |
+| Alice garden and painting | `alice-scene.js` |
 | Binding and paper materials | `book-binding.js` |
 | Rose, glass and decorations | `scene-detail.js` |
 | Opening sequence | `intro.js`, `intro.css` |
@@ -64,4 +59,4 @@ Alice’s chapter is an original procedural paper garden: three spade-card garde
 
 New scene code is in `alice-scene.js`; transition sequencing is in `chapter-motion.js`. The existing Index images and research text remain intact. No new third-party assets or runtime dependencies were introduced. The original sculpture/illustration is an interpretation of chapter VIII, with credit in Sources.
 
-Validation: `node --test tests/chapter-motion.test.mjs`. Serve this directory with `python3 -m http.server 4318 --bind 127.0.0.1`.
+Validation: `node --test chapter-motion.test.mjs`. Serve this directory with `python3 -m http.server 4318 --bind 127.0.0.1`.

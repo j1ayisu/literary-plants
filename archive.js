@@ -1,4 +1,4 @@
-import { panels } from './readings.js?v=11';
+import { panels } from './readings.js?v=12';
 import { items } from './entries.js?v=6';
 const cards=document.getElementById('archive-cards'),dialog=document.getElementById('reader'),content=document.getElementById('panel-content');
 let opener=null,fromIndex=false;
