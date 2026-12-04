@@ -33,7 +33,7 @@ function updateChapterUI(){
  $('#exhibition').dataset.chapter=chapter.id;
  $('#stage-label').textContent=hasChapter?'On view':'The book';
  $('#stage-title').textContent=chapter.title;$('#stage-byline').innerHTML=chapter.byline;
- $('#stage-guide').textContent=page===0?'Drag left to turn the page':page===chapters.length-1?'Drag right for the previous chapter':'Drag left or right to turn the page';
+ $('#stage-guide').textContent=page===0?'Select an entry to open its chapter':page===chapters.length-1?'Drag right for the previous chapter':'Drag left or right to turn the page';
  $('#page-position').textContent=chapter.work;
  $('#scene').setAttribute('aria-label',chapter.aria);
  $('#book-status').textContent=hasChapter?`${chapter.work} is open. The bookmark returns to contents.`:'Contents. Choose The Little Prince, Alice’s Adventures in Wonderland, The Peony Pavilion, Dream of the Red Chamber, Hamlet, or I Wandered Lonely as a Cloud.';
@@ -118,10 +118,21 @@ for(const button of document.querySelectorAll('[data-chapter],[data-open-chapter
  const id=button.dataset.chapter||button.dataset.openChapter;
  button.addEventListener('click',()=>turnChapter(chapters.findIndex(c=>c.id===id)));
 }
-for(const entry of document.querySelectorAll('.toc-entry:not(:disabled)')){
- const highlight=()=>$('#book-contents').dataset.activeEntry=entry.dataset.entry;
- const clear=()=>delete $('#book-contents').dataset.activeEntry;
- entry.addEventListener('pointerenter',highlight);entry.addEventListener('pointerleave',clear);entry.addEventListener('focus',highlight);entry.addEventListener('blur',clear);
+const tocEntries=[...document.querySelectorAll('.toc-entry:not(:disabled)')];
+let hoveredEntry=null;
+function refreshContentsHighlight(){
+ const focused=tocEntries.find(entry=>entry.matches(':focus-visible'));
+ const id=hoveredEntry||focused?.dataset.entry;
+ if(id)$('#book-contents').dataset.activeEntry=id;
+ else delete $('#book-contents').dataset.activeEntry;
+ for(const entry of tocEntries)entry.classList.toggle('is-active',entry.dataset.entry===id);
+}
+for(const entry of tocEntries){
+ entry.addEventListener('pointerenter',event=>{if(event.pointerType==='touch')return;hoveredEntry=entry.dataset.entry;refreshContentsHighlight();});
+ entry.addEventListener('pointerleave',()=>{hoveredEntry=null;refreshContentsHighlight();});
+ entry.addEventListener('focus',refreshContentsHighlight);
+ entry.addEventListener('keydown',()=>{hoveredEntry=null;requestAnimationFrame(refreshContentsHighlight);});
+ entry.addEventListener('blur',()=>requestAnimationFrame(refreshContentsHighlight));
 }
 $('#contents-bookmark').addEventListener('click',()=>turnChapter(0));
 $('#open-contents').addEventListener('click',()=>{openTarget=1;syncControls();});
