@@ -18,4 +18,25 @@ License: CC0 1.0 Universal
 License deed: https://creativecommons.org/publicdomain/zero/1.0/
 Mint identifies this as generated with Mint Modeler.
 Original file: peony-mint.glb; 1,745,712 bytes; 19,142 triangles.
-The downloaded GLB is preserved unchanged. The website extracts the flower head at runtime, retains the source UVs and normals, normalizes its dimensions, and adjusts its material and placement. The botanical species is not independently verified; this is an interpretive display asset.
+The downloaded GLB is preserved unchanged. The website extracts the flower head at runtime, retains the source UVs, smoothly spreads and lowers the crowded center, transforms normals with the deformation, and adjusts its material and placement. The botanical species is not independently verified; this is an interpretive display asset.
+
+Peony chapter paper illustrations
+--------------------------------
+peony-dai-1984-garden.png and peony-dai-1984-dream.jpg
+Original paintings: Dai Dunbang (戴敦邦). Stamp design: Li Wei (李为).
+China, T.99 The Peony Pavilion, 1984. Garden Stroll miniature sheet and
+The Interrupted Dream (4-2). Source photographs reproduced by Xinmin Weekly:
+https://www.sohu.com/a/607354484_318740 (18 November 2022).
+https://p0.itc.cn/q_70/images03/20221118/a23b5f11998a4916ba882b3519f90ea3.png
+https://p4.itc.cn/q_70/images03/20221118/57a1cc10ee2f42dca0e1e5910d1762f1.jpeg
+The photographs are unchanged. Traced Three.js geometry isolates the figures
+for the display. No AI-generated character, repainting, or invented anatomy.
+Original rights remain with the respective rights holders. No CC0 claim.
+
+willow-cutout.png: original AI-generated watercolor illustration created
+for this archive with OpenAI's built-in image generation tool, 3 December 2026.
+Display staging; not a historical source image.
+Prompt: A slender curved willow trunk on the left, branches arching across
+the top, fine naturally cascading fronds, sage and olive lanceolate leaves,
+warm ink linework and translucent watercolor, airy negative spaces, full
+tree with roots, transparent background, no scenery, lettering or shadow.
