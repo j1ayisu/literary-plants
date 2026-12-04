@@ -1,5 +1,5 @@
-import { panels } from './readings.js?v=21';
-import { items } from './entries.js?v=9';
+import { panels } from './readings.js?v=22';
+import { items } from './entries.js?v=10';
 const cards=document.getElementById('archive-cards'),dialog=document.getElementById('reader'),content=document.getElementById('panel-content');
 let opener=null,fromIndex=false;
 const placeholder=item=>`<div class="image-placeholder" role="img" aria-label="Image placeholder for ${item.name}"><span aria-hidden="true">Image placeholder</span></div>`;

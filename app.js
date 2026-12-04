@@ -6,20 +6,22 @@ import {createAliceSpread} from './alice-scene.js?v=1';
 import {createPeonySpread} from './peony-scene.js?v=3';
 import {createFallenSpread} from './fallen-scene.js?v=4';
 import {createOpheliaSpread,opheliaFlowers} from './ophelia-scene.js?v=2';
+import {createDaffodilSpread} from './daffodil-scene.js?v=1';
 
 const $=s=>document.querySelector(s);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const chapters=[
- {id:'contents',title:'Contents',work:'Contents',byline:'Six literary encounters<br>Five chapters on view',aria:'An open book displaying the chapter contents'},
+ {id:'contents',title:'Contents',work:'Contents',byline:'Six literary encounters<br>Six chapters on view',aria:'An open book displaying the chapter contents'},
  {id:'prince',entry:'rose',title:'The rose',work:'The Little Prince',byline:'The Little Prince<br>Antoine de Saint-Exupéry<br>1943',aria:'The Little Prince chapter, with a single rose under glass and paper decorations',image:'assets/prince-watering.jpg'},
  {id:'alice',entry:'painted',title:'Painted roses',work:'Alice in Wonderland',byline:'Alice’s Adventures in Wonderland<br>Lewis Carroll · 1865<br>The Queen’s garden',aria:'The Queen’s paper garden, with three playing-card gardeners, five white roses and red paint',image:'assets/painted-rose.png'},
  {id:'peony',entry:'peony',title:'The peony',work:'The Peony Pavilion',byline:'The Peony Pavilion · 牡丹亭<br>Tang Xianzu · 1598<br>Scene 10 · The Interrupted Dream',aria:'A paper Chinese garden with a moon gate, Du Liniang, a layered pink peony and a folding pavilion',image:'assets/the-peony.png'},
  {id:'fallen',entry:'fallen',title:'Fallen flowers',work:'Dream of the Red Chamber',byline:'Dream of the Red Chamber · 红楼梦<br>Cao Xueqin · 18th century<br>Chapters 23 &amp; 27',aria:'Lin Daiyu beneath peach branches, with a folded moon-gate garden wall, a Taihu rock, folded bamboo, stepping stones, scattered petals, a stream and a flower grave',image:'assets/fallen-blossom-print.jpg'},
  {id:'ophelia',entry:'ophelia',title:'Ophelia’s flowers',work:'Hamlet',byline:'Hamlet<br>William Shakespeare · c. 1600<br>Act 4, scene 5',aria:'Ophelia framed by curved paper foliage beside a gathering of six flowering plants and an empty card for the withered violets',image:'assets/ophelia-waterhouse-1894.jpg'},
+ {id:'daffodils',entry:'daffodils',title:'The daffodils',work:'Daffodils',byline:'I Wandered Lonely as a Cloud<br>William Wordsworth<br>1807 · revised 1815',aria:'A layered paper lake and distant hills beside a woodland tree, golden daffodils, and a folding poetry leaf',image:'assets/wandered.jpg'},
 ];
 const hashPage=()=>Math.max(0,chapters.findIndex(c=>c.id===location.hash.slice(1)));
 let page=window.archiveIntro?.active?0:hashPage(),transition=null,chapterDragging=false;
-let openTarget=window.archiveIntro?.active?0:1,openness=openTarget,domeTarget=0,domeLift=0,aliceAPI=null,peonyAPI=null,fallenAPI=null,opheliaAPI=null;
+let openTarget=window.archiveIntro?.active?0:1,openness=openTarget,domeTarget=0,domeLift=0,aliceAPI=null,peonyAPI=null,fallenAPI=null,opheliaAPI=null,daffodilAPI=null;
 function focusContents(){
  const id=chapters[page]?.id||'prince';
  const selector=matchMedia('(max-width:650px)').matches?'data-open-chapter':'data-chapter';
@@ -34,20 +36,21 @@ function updateChapterUI(){
  $('#stage-guide').textContent=page===0?'Drag left to turn the page':page===chapters.length-1?'Drag right for the previous chapter':'Drag left or right to turn the page';
  $('#page-position').textContent=chapter.work;
  $('#scene').setAttribute('aria-label',chapter.aria);
- $('#book-status').textContent=hasChapter?`${chapter.work} is open. The bookmark returns to contents.`:'Contents. Choose The Little Prince, Alice’s Adventures in Wonderland, The Peony Pavilion, Dream of the Red Chamber, or Hamlet.';
+ $('#book-status').textContent=hasChapter?`${chapter.work} is open. The bookmark returns to contents.`:'Contents. Choose The Little Prince, Alice’s Adventures in Wonderland, The Peony Pavilion, Dream of the Red Chamber, Hamlet, or I Wandered Lonely as a Cloud.';
  $('#previous-page').disabled=busy||page===0;$('#next-page').disabled=busy||page===chapters.length-1;
  $('#reading').hidden=busy||!hasChapter;$('#dome').hidden=page!==1;
  $('#alice-controls').hidden=busy||page!==2;
  $('#peony-controls').hidden=busy||page!==3;
  $('#fallen-controls').hidden=busy||page!==4;
  $('#ophelia-controls').hidden=busy||page!==5;
+ $('#daffodil-controls').hidden=busy||page!==6;
  $('#focus-rose').hidden=busy||!hasChapter;
  $('#rose-hotspot').href='archive.html#'+(chapter.entry||'rose');
  const readingLabel='Read '+chapter.title.toLowerCase();
  $('#rose-hotspot').setAttribute('aria-label',readingLabel+' in the Index');
  $('#rose-hotspot .hotspot-label').textContent=readingLabel;
  const fallback=$('#fallback');fallback.querySelector('img').src=chapter.image||chapters[1].image;
- fallback.querySelector('img').alt=page===5?'John William Waterhouse’s 1894 painting of Ophelia arranging flowers in her hair':page===4?'Dai Dunbang’s painting of Lin Daiyu among fallen flowers':page===3?'Contemporary illustration of The Peony Pavilion by YUGAWEI yu':page===2?'John Tenniel’s illustration of the gardeners painting roses':'Original illustration of the Little Prince watering his rose';
+ fallback.querySelector('img').alt=page===6?'A literary quote print of Wordsworth’s poem beside yellow daffodils':page===5?'John William Waterhouse’s 1894 painting of Ophelia arranging flowers in her hair':page===4?'Dai Dunbang’s painting of Lin Daiyu among fallen flowers':page===3?'Contemporary illustration of The Peony Pavilion by YUGAWEI yu':page===2?'John Tenniel’s illustration of the gardeners painting roses':'Original illustration of the Little Prince watering his rose';
  fallback.querySelector('a').href='archive.html#'+(chapter.entry||'rose');fallback.querySelector('a').textContent=readingLabel+' entry';
  if(!$('#exhibition').classList.contains('has-3d')){
   $('#book-contents').hidden=hasChapter;$('#contents-bookmark').hidden=!hasChapter;
@@ -82,6 +85,13 @@ function updateOpheliaUI(){
  $('#ophelia-count').textContent=(index+1)+' / '+opheliaFlowers.length;
  $('#exhibition').dataset.opheliaFlower=String(index);
 }
+function updateDaffodilUI(){
+ const memory=daffodilAPI?.isMemory()||false;
+ $('#recall-flowers').textContent=memory?'Return to the lakeshore':'Recall the flowers';
+ $('#recall-flowers').setAttribute('aria-pressed',String(memory));
+ $('#daffodil-status').textContent=memory?'“And then my heart with pleasure fills, / And dances with the Daffodils.”':'A lakeshore becomes a lasting memory.';
+ $('#exhibition').dataset.daffodilMemory=String(memory);
+}
 function syncControls(){
  $('#fold').textContent=openTarget?'Close book':'Open book';$('#fold').setAttribute('aria-pressed',String(!openTarget));
  $('#dome').textContent=domeTarget?'Lower the glass':'Lift the glass';$('#dome').setAttribute('aria-pressed',String(!!domeTarget));
@@ -94,7 +104,7 @@ function beginTransition(to){
 function finishTransition(destination,focus=true){
  page=destination;transition=null;chapterDragging=false;
  history.replaceState(null,'',location.pathname+location.search+(page?'#'+chapters[page].id:''));
- updateChapterUI();updatePaintUI();updateDreamUI();updateFallenUI();updateOpheliaUI();
+ updateChapterUI();updatePaintUI();updateDreamUI();updateFallenUI();updateOpheliaUI();updateDaffodilUI();
  if(focus)requestAnimationFrame(()=>page?$('#contents-bookmark').focus({preventScroll:true}):focusContents());
 }
 function turnChapter(target){
@@ -121,6 +131,7 @@ $('#paint-rose').addEventListener('click',paintRose);
 $('#reset-paint').addEventListener('click',()=>{aliceAPI?.reset();updatePaintUI();});
 $('#enter-dream').addEventListener('click',()=>{if(page===3&&!transition&&peonyAPI){peonyAPI.toggle();updateDreamUI();}});
 $('#gather-petals').addEventListener('click',()=>{if(page===4&&!transition&&fallenAPI){fallenAPI.toggle();updateFallenUI();}});
+$('#recall-flowers').addEventListener('click',()=>{if(page===6&&!transition&&daffodilAPI){daffodilAPI.toggle();updateDaffodilUI();}});
 $('#next-flower').addEventListener('click',()=>{if(page===5&&!transition&&opheliaAPI){opheliaAPI.next();updateOpheliaUI();}});
 $('#dome').addEventListener('click',()=>{openTarget=1;domeTarget=1-domeTarget;syncControls();});
 $('#fold').addEventListener('click',()=>{openTarget=1-openTarget;syncControls();});
@@ -162,10 +173,10 @@ function initScene(){
  const inkMaps=chapters.map((chapter,index)=>[-1,1].map(sign=>canvasTexture((c,w,h)=>{
   if(!index)return;
   c.fillStyle=index===2?'#586b50':'#7e886b';c.font='22px Georgia';c.textAlign='center';
-  const titles=[null,['THE LITTLE PRINCE','A ROSE, MADE SINGULAR'],['THE QUEEN’S GARDEN','THE WRONG COLOUR'],['THE PEONY PAVILION','A GARDEN BECOMES A DREAM'],['DREAM OF THE RED CHAMBER','A PLACE FOR FALLEN FLOWERS'],['HAMLET','A LANGUAGE OF FLOWERS']];
+  const titles=[null,['THE LITTLE PRINCE','A ROSE, MADE SINGULAR'],['THE QUEEN’S GARDEN','THE WRONG COLOUR'],['THE PEONY PAVILION','A GARDEN BECOMES A DREAM'],['DREAM OF THE RED CHAMBER','A PLACE FOR FALLEN FLOWERS'],['HAMLET','A LANGUAGE OF FLOWERS'],['BESIDE THE LAKE','A HOST OF GOLDEN DAFFODILS']];
   c.fillText(titles[index][sign<0?0:1],w/2,90);
   c.strokeStyle='#b8b99c';c.lineWidth=1;c.beginPath();c.moveTo(140,117);c.lineTo(884,117);c.stroke();
-  const captions=[null,['A world small enough to care for.',''],['A garden under orders.','White petals. Red paint.'],['A beauty seen for the first time.','What can a flower make imaginable?'],['The last days of spring.','Care after the bloom.'],['Pray you, love, remember.','Some meanings are spoken. Others remain open.']];
+  const captions=[null,['A world small enough to care for.',''],['A garden under orders.','White petals. Red paint.'],['A beauty seen for the first time.','What can a flower make imaginable?'],['The last days of spring.','Care after the bloom.'],['Pray you, love, remember.','Some meanings are spoken. Others remain open.'],['A place once seen.','A joy remembered.']];
   c.font='italic 21px Georgia';c.fillText(captions[index][sign<0?0:1],w/2,865);
   c.font='19px Georgia';c.fillText('—  '+String(index*2+(sign<0?-1:0)).padStart(2,'0')+'  —',w/2,930);
  })));
@@ -200,6 +211,7 @@ function initScene(){
  const peony=createPeonySpread(left,right);peonyAPI=peony;updateDreamUI();
  const fallen=createFallenSpread(left,right);fallenAPI=fallen;updateFallenUI();
  const ophelia=createOpheliaSpread(left,right);opheliaAPI=ophelia;updateOpheliaUI();
+ const daffodils=createDaffodilSpread(left,right);daffodilAPI=daffodils;updateDaffodilUI();
  let closeTarget=0,closeView=0;const fullCamera=new THREE.Vector3(),lookAt=new THREE.Vector3(),contentsCamera=new THREE.Vector3(),contentsLook=new THREE.Vector3(),closedCamera=new THREE.Vector3();
  $('#focus-rose').addEventListener('click',()=>{closeTarget=1-closeTarget;openTarget=1;syncControls();$('#focus-rose').textContent=closeTarget?'Whole book':'Look closer';$('#focus-rose').setAttribute('aria-pressed',String(!!closeTarget));});
  let yawTarget=-.07,yaw=-.07,tiltTarget=0,tilt=0;
@@ -254,9 +266,10 @@ function initScene(){
  renderer.domElement.addEventListener('click',e=>{
   if(!openTarget||!page||transition||chapterDragging)return;
   const rect=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);raycaster.setFromCamera(pointer,camera);
-  const hits=raycaster.intersectObjects(page===5?[...ophelia.hitTargets,bookmark]:page===4?[...fallen.hitTargets,bookmark]:page===3?[...peony.hitTargets,bookmark]:page===2?[...alice.hitTargets,bookmark]:[glass,mainRose,prince,bookmark],true);
+  const hits=raycaster.intersectObjects(page===6?[...daffodils.hitTargets,bookmark]:page===5?[...ophelia.hitTargets,bookmark]:page===4?[...fallen.hitTargets,bookmark]:page===3?[...peony.hitTargets,bookmark]:page===2?[...alice.hitTargets,bookmark]:[glass,mainRose,prince,bookmark],true);
   if(!hits.length)return;
   if(hits[0].object===bookmark)turnChapter(0);
+  else if(page===6){if(daffodils.activateHit(hits[0].object))updateDaffodilUI();}
   else if(page===5){if(ophelia.activateHit(hits[0].object))updateOpheliaUI();}
   else if(page===4){if(fallen.activateHit(hits[0].object))updateFallenUI();}
   else if(page===3){if(peony.activateHit(hits[0].object))updateDreamUI();}
@@ -300,7 +313,7 @@ function initScene(){
    stage.dataset.pagePhase=phase;updateChapterUI();
    if(busy){$('#stage-label').textContent='The book';$('#stage-title').textContent=phase==='folding'?'Folding the scene':phase==='unfolding'?'Opening the scene':'Turning the page';$('#page-position').textContent='Turning…';$('#stage-guide').textContent=chapterDragging?'Release to complete or return':'Letting the page settle';}
   }
-  for(const id of ['fold','reset','focus-rose','dome','enter-dream','gather-petals','next-flower'])$('#'+id).disabled=busy;
+  for(const id of ['fold','reset','focus-rose','dome','enter-dream','gather-petals','next-flower','recall-flowers'])$('#'+id).disabled=busy;
   $('#previous-page').disabled=busy||page===0;$('#next-page').disabled=busy||page===chapters.length-1;
   if(openingTime!==null){
    openingTime=Math.min(1,openingTime+dt/3.2);const t=openingTime;openness=t*t*t*(t*(t*6-15)+10);
@@ -311,14 +324,14 @@ function initScene(){
   closeView+=((openTarget&&page&&!busy?closeTarget:0)-closeView)*a;container.parentElement.classList.toggle('detail-view',closeView>.5);
   const pageOpen=THREE.MathUtils.clamp(openness/.90,0,1),coverPopup=THREE.MathUtils.smoothstep(openness,.92,1);
   const framing=THREE.MathUtils.smoothstep(openness,0,1),openingArc=Math.sin(pageOpen*Math.PI);
-  const detailCamera=page===5?new THREE.Vector3(.1,5.7,10.8):page===4?new THREE.Vector3(0,5.7,10.5):page===3?new THREE.Vector3(1.8,6.2,10.4):page===2?new THREE.Vector3(1.5,5.3,9.8):new THREE.Vector3(3.15,4.55+domeLift*.5,7+domeLift*1.2);
-  const detailLook=page===5?new THREE.Vector3(.1,1.25,.1):page===4?new THREE.Vector3(0,1.25,.1):page===3?new THREE.Vector3(1.0,1.65,0):page===2?new THREE.Vector3(.7,1.0,0):new THREE.Vector3(1.45,1.25+domeLift*.4,.25);
+  const detailCamera=page===6?new THREE.Vector3(0,5.8,11.3):page===5?new THREE.Vector3(.1,5.7,10.8):page===4?new THREE.Vector3(0,5.7,10.5):page===3?new THREE.Vector3(1.8,6.2,10.4):page===2?new THREE.Vector3(1.5,5.3,9.8):new THREE.Vector3(3.15,4.55+domeLift*.5,7+domeLift*1.2);
+  const detailLook=page===6?new THREE.Vector3(0,1.25,.1):page===5?new THREE.Vector3(.1,1.25,.1):page===4?new THREE.Vector3(0,1.25,.1):page===3?new THREE.Vector3(1.0,1.65,0):page===2?new THREE.Vector3(.7,1.0,0):new THREE.Vector3(1.45,1.25+domeLift*.4,.25);
   camera.position.copy(closedCamera).lerp(contentsCamera,framing).lerp(fullCamera,pose.camera*framing).lerp(detailCamera,closeView);
   lookAt.copy(contentsLook).multiplyScalar(framing).lerp(new THREE.Vector3(0,.9,0),pose.camera*framing).lerp(detailLook,closeView);
   camera.position.multiplyScalar(1+openingArc*.50);lookAt.y+=openingArc*2;camera.lookAt(lookAt);
   leftHinge.rotation.z=-(1-pageOpen)*Math.PI;book.position.x=-2.3*(1-pageOpen);book.rotation.y=yaw-(1-pageOpen)*.10;book.rotation.x=tilt;binding.flex(pageOpen);
   let raised=0;
-  for(const [id,l,r]of [[1,lp,rp],[2,alice.left,alice.right],[3,peony.left,peony.right],[4,fallen.left,fallen.right],[5,ophelia.left,ophelia.right]]){
+  for(const [id,l,r]of [[1,lp,rp],[2,alice.left,alice.right],[3,peony.left,peony.right],[4,fallen.left,fallen.right],[5,ophelia.left,ophelia.right],[6,daffodils.left,daffodils.right]]){
    const weight=coverPopup*(transition?((transition.from===id?pose.fromPopup:0)+(transition.to===id?pose.toPopup:0)):(page===id?1:0));
    l.scale.y=r.scale.y=.001+.999*weight;l.visible=r.visible=weight>.001;raised=Math.max(raised,weight);
   }
@@ -337,15 +350,16 @@ function initScene(){
   stage.dataset.leafProgress=pose.leaf.toFixed(3);stage.dataset.popupProgress=raised.toFixed(3);
   const showChapter=page>0&&!busy&&openness>.95;
   $('#rose-hotspot').hidden=!showChapter;$('#contents-bookmark').hidden=!showChapter;$('#open-contents').hidden=openness>.05;
-  $('#reading').hidden=!showChapter;$('#alice-controls').hidden=!showChapter||page!==2;$('#peony-controls').hidden=!showChapter||page!==3;$('#fallen-controls').hidden=!showChapter||page!==4;$('#ophelia-controls').hidden=!showChapter||page!==5;$('#focus-rose').hidden=!showChapter;
+  $('#reading').hidden=!showChapter;$('#alice-controls').hidden=!showChapter||page!==2;$('#peony-controls').hidden=!showChapter||page!==3;$('#fallen-controls').hidden=!showChapter||page!==4;$('#ophelia-controls').hidden=!showChapter||page!==5;$('#daffodil-controls').hidden=!showChapter||page!==6;$('#focus-rose').hidden=!showChapter;
   $('#rose-hotspot').style.opacity=showChapter?'1':'0';$('#rose-hotspot').style.pointerEvents=showChapter?'auto':'none';
   alice.update(dt,reduced,page===2&&!busy);
   peony.update(dt,reduced,page===3&&!busy);
   fallen.update(dt,reduced,page===4&&!busy);
   ophelia.update(dt,reduced,page===5&&!busy);
+  daffodils.update(dt,reduced,page===6&&!busy);
   scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
   if(showContents){projectPage($('#contents-left'),left,-1);projectPage($('#contents-right'),right,1);}
-  (page===5?ophelia.anchor:page===4?fallen.anchor:page===3?peony.anchor:page===2?alice.anchor:mainRose).getWorldPosition(anchor);anchor.y+=page===5?1.12:page===4?.22:page===3?.65:page===2?1.25:1.35;anchor.x+=page>=2?1.1:.85;anchor.project(camera);
+  (page===6?daffodils.anchor:page===5?ophelia.anchor:page===4?fallen.anchor:page===3?peony.anchor:page===2?alice.anchor:mainRose).getWorldPosition(anchor);anchor.y+=page===6?1.08:page===5?1.12:page===4?.22:page===3?.65:page===2?1.25:1.35;anchor.x+=page>=2?1.1:.85;anchor.project(camera);
   const px=(anchor.x*.5+.5)*container.clientWidth,py=(-anchor.y*.5+.5)*container.clientHeight;
   $('#rose-hotspot').style.left=`${Math.max(10,Math.min(container.clientWidth-(innerWidth<=650?45:page>=2?220:135),px))}px`;$('#rose-hotspot').style.top=`${py}px`;
   anchor.set(3.85,.08,2.88);right.localToWorld(anchor);anchor.project(camera);

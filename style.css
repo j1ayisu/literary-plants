@@ -53,3 +53,12 @@
 .no-webgl .ophelia-controls{display:none}
 @media(max-width:1000px){.ophelia-controls{max-width:240px}}
 @media(max-width:650px){.ophelia-controls{top:10px;left:0;right:0;max-width:340px;margin:auto;text-align:center}.ophelia-controls .label{display:none}#ophelia-flower{margin:0 0 3px;font-size:.9375rem}#ophelia-status{font-size:.8125rem;min-height:0}.ophelia-actions{justify-content:center;margin-top:2px}.ophelia-warning{font-size:.6875rem;margin-top:3px}}
+
+/* The final chapter keeps its recollection control outside the paper landscape. */
+.daffodil-controls{position:absolute;top:28px;right:0;z-index:3;text-align:right;max-width:290px}
+.daffodil-controls .label{font-size:.75rem;letter-spacing:.05em;color:#687564}
+#recall-flowers{display:block;margin:10px 0 8px auto;padding:4px 0;font-size:.875rem;color:#8b722e;text-decoration-color:#8b722e70}
+#daffodil-status{font-size:.875rem;line-height:1.55;color:var(--muted);min-height:3.1em}
+.daffodil-hint{display:block;font-size:.75rem;color:var(--muted);margin-top:6px}
+.no-webgl .daffodil-controls{display:none}
+@media(max-width:650px){.daffodil-controls{top:12px;left:0;right:0;max-width:320px;margin:auto;text-align:center}.daffodil-controls .label,.daffodil-hint{display:none}#recall-flowers{margin:3px auto 6px}#daffodil-status{font-size:.8125rem;min-height:0}}

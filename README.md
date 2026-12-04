@@ -4,9 +4,9 @@ A digital archive for UCLA DH 150, with a three-dimensional pop-up book and six 
 
 ## Website
 
-- `index.html` is Display, with the closed-book opening, numbered contents, the Little Prince chapter, the Alice rose-painting chapter, and The Peony Pavilion.
+- `index.html` is Display, with the closed-book opening, numbered contents and all six pop-up chapters.
 - `archive.html` is Index, with six illustrated entries, introductions and curatorial readings. Image credits are in the Sources & credits panel.
-- Five 3D chapters are built: The Little Prince, Alice’s Adventures in Wonderland, The Peony Pavilion, Dream of the Red Chamber, and Hamlet. The daffodil pop-up chapter remains in preparation. The Index contains the six archive entries and recorded AI analysis.
+- All six 3D chapters are built: The Little Prince, Alice’s Adventures in Wonderland, The Peony Pavilion, Dream of the Red Chamber, Hamlet, and I Wandered Lonely as a Cloud. The Index contains the six archive entries and recorded AI analysis.
 
 ## Run locally
 
@@ -37,6 +37,7 @@ Keep `assets/` and its subfolders intact. Pull the latest changes before editing
 | Page-turn sequencing | `chapter-motion.js` (current); `book-motion.js` (legacy) |
 | Alice garden and painting | `alice-scene.js` |
 | Peony garden and dream | `peony-scene.js` |
+| Daffodil landscape and recollection | `daffodil-scene.js` |
 | Binding and paper materials | `book-binding.js` |
 | Rose, glass and decorations | `scene-detail.js` |
 | Opening sequence | `intro.js`, `intro.css` |
@@ -54,7 +55,7 @@ The original Saint-Exupéry illustration, AI-assisted cutout, detailed Mint rose
 
 ## Alice pop-up chapter
 
-The Display includes five playable chapters: `#prince`, `#alice`, `#peony`, `#fallen`, and `#ophelia`. Contents, Prev/Next, arrow keys, horizontal drags, and the bookmark work across all five chapters. Each turn folds the current exhibit completely, turns a bowed paper leaf, then unfolds the destination. Short or cancelled drags return to the starting chapter. The opening still stops at Contents.
+The Display includes six playable chapters: `#prince`, `#alice`, `#peony`, `#fallen`, `#ophelia`, and `#daffodils`. Contents, Prev/Next, arrow keys, horizontal drags, and the bookmark work across all six chapters. Each turn folds the current exhibit completely, turns a bowed paper leaf, then unfolds the destination. Short or cancelled drags return to the starting chapter. The opening still stops at Contents.
 
 Alice’s chapter is an original procedural paper garden: three spade-card gardeners (Two, Five and Seven), a layered hedge arch, a chessboard path, a branching tree with five curved-petal white roses, paint pots, and brushes. Click a rose or use **Paint a rose** to apply red paint. **Start again** restores the white flowers. Painting state is retained when changing chapters within the current page, and resets on reload. The accessible controls provide the same interaction without precise 3D pointing. Index links open the matching chapter.
 
@@ -66,7 +67,7 @@ Validation: `node --test chapter-motion.test.mjs`. Serve this directory with `py
 
 `peony-scene.js` creates a paper moon gate, willow, Du Liniang with a silk fan, a detailed peony flower head, garden rocks, and a small folding pavilion. The flower uses Mint’s CC0 Pink Peony Flower GLB with its original UVs and transformed smooth normals; `peony-geometry.js` isolates the head, spreads the petals and lowers the center beneath the pavilion floor. The willow is an AI-generated watercolor paper cutout. The figures use Dai Dunbang’s 1984 T.99 stamp paintings (Garden Stroll and The Interrupted Dream), reproduced by Xinmin Weekly on 18 November 2022: https://www.sohu.com/a/607354484_318740. Unchanged source photographs are mapped onto traced paper silhouettes, preserving the original faces, costumes and poses. A procedural paper flower remains as a load-failure fallback. **Enter the dream**, or clicking the flower, pavilion, moon or butterfly, gently expands the bloom and reveals two dream figures and a rising paper moon. **Return to the garden** reverses the scene. These are interpretive designs for Scene 10; the existing Index source image and research remain unchanged. Dream state persists across chapters until reload. Reduced motion removes the unfolding animation. The accessible button provides the same interaction as the 3D targets.
 
-The transition regression checks cover all thirty routes among Contents and the five built chapters, including cancellation and reversal.
+The transition regression checks cover all forty-two routes among Contents and the six built chapters, including cancellation and reversal.
 
 ### Peony model source
 
@@ -125,6 +126,31 @@ the two explicitly stated meanings (rosemary/remembrance, pansies/thoughts)
 from open interpretations and leaves flower recipients unassigned.
 
 Contents, horizontal dragging, Prev/Next, bookmark return, the Index entry and
-direct links all include Hamlet. The daffodil chapter remains disabled.
-Verification: `node --test chapter-motion.test.mjs` covers all thirty routes,
+direct links all include Hamlet. The final daffodil chapter follows Hamlet.
+Verification: `node --test chapter-motion.test.mjs` covers all forty-two routes,
 reverse/cancel gestures, boundary navigation and reduced-motion settling.
+
+## I Wandered Lonely as a Cloud — The daffodils
+
+The sixth chapter opens at `#daffodils`. `daffodil-scene.js` builds an original
+paper landscape with a blue-green lake, layered hills, a woodland tree, cloud
+cutouts and 25 cream-and-gold flowers. Each flower has six softly cupped tepals,
+an open ruffled trumpet, stamens, a papery spathe and narrow strap leaves.
+Foreground flowers are larger; the distant shore uses smaller flowers.
+
+Click a flower or the poetry leaf, or use **Recall the flowers**, to unfold the
+last four lines of the 1815 poem and raise delicate paper stars above the meadow.
+**Return to the lakeshore** reverses the movement. Recollection state persists
+across chapter turns and resets on reload. Reduced motion settles the fold and
+stars immediately and stops the gentle flower movement. All parts stay attached
+to their page groups and collapse before a sheet turns.
+
+The scenery is interpretive and does not claim to reconstruct Ullswater.
+Botanical and literary sources are listed in Sources and MODEL-CREDITS.txt.
+No new downloaded image/model or generated character is used. The existing
+Index artifact and analysis stay intact, including its unresolved image credit.
+
+All six desktop/mobile contents entries, direct hashes, Prev/Next, horizontal
+dragging, bookmark return and Index-to-Display links are connected. The final
+Next control is disabled. The transition suite covers all 42 routes among the
+contents and six chapters, cancellation, reversal, boundaries and reduced motion.

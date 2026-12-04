@@ -92,7 +92,7 @@ export const items = [
   tags:['Memory','Grief','Mixed colors','Cut flowers'],
   source:'Hamlet, Act 4, scene 5. Folger Shakespeare Library edition. Plate: Jane Elizabeth Giraud, The Flowers of Shakespeare (1846), public domain.',url:'https://www.folger.edu/explore/shakespeares-works/hamlet/read/4/5/'},
 
- {id:'daffodils',name:'The daffodils',names:'Narcissus pseudonarcissus (wild daffodil)',work:'I Wandered Lonely as a Cloud',author:'William Wordsworth',year:'1807, revised 1815',
+ {id:'daffodils',ready:true,chapter:'daffodils',name:'The daffodils',names:'Narcissus pseudonarcissus (wild daffodil)',work:'I Wandered Lonely as a Cloud',author:'William Wordsworth',year:'1807, revised 1815',
   scene:'Poems, in Two Volumes · with Dorothy Wordsworth’s Grasmere Journal, 15 April 1802',
   theme:'Memory & joy',
   image:'assets/wandered.jpg',imageAlt:'Quote print with the opening stanza of I Wandered Lonely as a Cloud in hand-lettered capitals beside a bunch of yellow daffodils on textured parchment',caption:'“Golden Daffodils” literary quote print<br>Artist and source to be credited',
