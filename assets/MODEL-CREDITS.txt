@@ -9,3 +9,13 @@ The original GLB is redistributed unchanged as rose-mint.glb.
 
 Three.js GLTFLoader, BufferGeometryUtils and RoomEnvironment
 Copyright Three.js authors. MIT license; see THREE-LICENSE.txt.
+
+
+Pink Peony Flower — Mint
+Source: https://mint.gg/free-3d-models/pink-peony-flower
+Download: https://cdn.mint.gg/owned-artifacts/99f1e99eafab7deb77142f5d1173e569cf1af081db54f434fc3158e580677164
+License: CC0 1.0 Universal
+License deed: https://creativecommons.org/publicdomain/zero/1.0/
+Mint identifies this as generated with Mint Modeler.
+Original file: peony-mint.glb; 1,745,712 bytes; 19,142 triangles.
+The downloaded GLB is preserved unchanged. The website extracts the flower head at runtime, retains the source UVs and normals, normalizes its dimensions, and adjusts its material and placement. The botanical species is not independently verified; this is an interpretive display asset.
