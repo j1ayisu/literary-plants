@@ -28,3 +28,23 @@ export function extractBloomGeometry(source,cutY=.28,width=2.75){
  geometry.computeBoundingBox();geometry.computeBoundingSphere();
  return geometry;
 }
+
+// Open the dense flower into a shallow cup below the pavilion floor.
+// Transform normals with the inverse Jacobian while retaining source UVs.
+export function openBloomGeometry(source){
+ const geometry=source.clone(),p=geometry.getAttribute('position'),n=geometry.getAttribute('normal');
+ const spread=1.18,inner=.74,outer=1.16;
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=Math.hypot(x,z);
+  const t=THREE.MathUtils.clamp((r-inner)/(outer-inner),0,1);
+  const smooth=t*t*(3-2*t),derivative=6*t*(1-t)/(outer-inner);
+  const lift=.07+.43*smooth,dr=derivative*(.43*y+.12);
+  p.setXYZ(i,x*spread,.05+y*lift+.12*smooth,z*spread);
+  if(n){
+   const ny=n.getY(i)/lift,nx=(n.getX(i)-ny*dr*(r?x/r:0))/spread,nz=(n.getZ(i)-ny*dr*(r?z/r:0))/spread;
+   const length=Math.hypot(nx,ny,nz);n.setXYZ(i,nx/length,ny/length,nz/length);
+  }
+ }
+ geometry.computeBoundingBox();geometry.computeBoundingSphere();
+ return geometry;
+}

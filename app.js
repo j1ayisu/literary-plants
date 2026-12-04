@@ -3,7 +3,7 @@ import {createBinding} from './book-binding.js?v=1';
 import {transitionPose,advanceTransition,dragDestination,commitDrag} from './chapter-motion.js?v=1';
 import {refineLighting,createRoseDisplay,decorateSpread} from './scene-detail.js?v=5';
 import {createAliceSpread} from './alice-scene.js?v=1';
-import {createPeonySpread} from './peony-scene.js?v=2';
+import {createPeonySpread} from './peony-scene.js?v=3';
 
 const $=s=>document.querySelector(s);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;

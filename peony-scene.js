@@ -1,6 +1,6 @@
 import * as THREE from './assets/three.module.js';
 import {GLTFLoader} from './assets/vendor/loaders/GLTFLoader.js';
-import {extractBloomGeometry} from './peony-geometry.js';
+import {extractBloomGeometry,openBloomGeometry} from './peony-geometry.js?v=2';
 
 // An original paper theatre for Scene 10: a garden seen, then imagined.
 // Its unfolding architecture is an interpretation, not a historical reconstruction.
@@ -57,48 +57,46 @@ function moonGate(parent){
  }
  return [ring,outer];
 }
-function willow(parent){
- stroke(parent,[[-1.61,.04,-.4],[-1.73,1.04,-.5],[-1.62,2.2,-.48],[-1.28,3.0,-.40]],.045,dark);
- stroke(parent,[[-1.64,2.36,-.43],[-1.22,2.94,-.40],[-.30,3.15,-.4],[.36,2.98,-.32]],.022,dark);
- const twigs=[];
- for(let i=0;i<6;i++){
-  const twig=new THREE.Group();twig.position.set(-1.4+i*.31,2.99+Math.sin(i*.6)*.12,-.29);parent.add(twig);
-  const length=.90+Math.sin(i*1.7)*.30;
-  stroke(twig,[[0,0,0],[.12,-length*.45,.05],[.08,-length,.08]],.006,jade);
-  for(let j=1;j<6;j++){
-   const y=-length*j/6,x=Math.sin(j/6*Math.PI)*.10;
-   const l=leaf(twig,[x,y,.06],j%2?2.55:-2.55,.24,true);l.rotation.y=.15;
-  }
-  twigs.push(twig);
+// Watercolor and original artwork stand on the page as paper silhouettes.
+const illustrationLoads=[];
+const illustrationMaterials=new Map();
+function illustratedPaper(parent,file,width,height,position){
+ let material=illustrationMaterials.get(file);
+ if(!material){
+  let resolve,reject;
+  illustrationLoads.push(new Promise((yes,no)=>{resolve=yes;reject=no;}));
+  const map=new THREE.TextureLoader().load(file,()=>resolve(),undefined,error=>reject(error));
+  map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
+  material=new THREE.MeshStandardMaterial({map,transparent:true,alphaTest:.48,side:THREE.DoubleSide,roughness:1,envMapIntensity:.10});
+  illustrationMaterials.set(file,material);
  }
- return twigs;
+ const sheet=mesh(parent,new THREE.PlaneGeometry(width,height),material,position);
+ sheet.receiveShadow=false;
+ sheet.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:material.map,alphaTest:.48,side:THREE.DoubleSide});
+ return sheet;
 }
-function figure(parent,position,{scholar=false,scale=1}={}){
- const g=new THREE.Group();g.position.set(...position);g.scale.setScalar(scale);parent.add(g);
- const robe=new THREE.Shape();robe.moveTo(-.13,1.02);robe.bezierCurveTo(-.23,.88,-.36,.32,-.38,.07);robe.quadraticCurveTo(0,-.02,.38,.07);robe.bezierCurveTo(.30,.43,.22,.86,.13,1.02);robe.closePath();
- const material=paper(scholar?0x85a39a:0xd9a3b2);
- card(g,robe,material);const edge=stroke(g,[[-.08,.96,.035],[-.04,.69,.035],[.13,.09,.035]],.012,ivory);
- for(let i=0;i<4;i++)stroke(g,[[-.20+i*.12,.61,.032],[-.27+i*.17,.08,.032]],.004,gold);
- const sleeve=new THREE.Shape();sleeve.moveTo(-.12,.96);sleeve.bezierCurveTo(-.38,.89,-.61,.79,-.58,.53);sleeve.quadraticCurveTo(-.40,.46,-.23,.60);sleeve.lineTo(-.02,.79);sleeve.closePath();
- card(g,sleeve,material,[0,0,.035]);
- const sleeve2=card(g,sleeve,ivory,[0,-.02,.06]);sleeve2.scale.x=-.85;
- mesh(g,new THREE.CircleGeometry(.14,40),paper(0xf0ddc0),[0,1.14,.047]);
- const hair=mesh(g,new THREE.CircleGeometry(.16,32,0,Math.PI),dark,[0,1.18,.06]);
- mesh(g,new THREE.SphereGeometry(.10,16,10),dark,[scholar?0:-.11,1.35,.04]).scale.z=.4;
- if(scholar){
-  mesh(g,new THREE.BoxGeometry(.29,.16,.045),dark,[0,1.37,.025]);
-  stroke(g,[[-.14,1.37,.04],[-.24,1.40,.04]],.025,dark);stroke(g,[[.14,1.37,.04],[.24,1.4,.04]],.025,dark);
- }else{
-  for(let i=0;i<5;i++)mesh(g,new THREE.CircleGeometry(.028,12),i%2?gold:ivory,[-.15+i*.055,1.32+Math.sin(i)*.05,.09]);
-  // A round silk fan with its bamboo handle, held near the sleeve.
-  mesh(g,new THREE.CircleGeometry(.18,40),ivory,[.29,.83,.10]);
-  mesh(g,new THREE.TorusGeometry(.18,.007,5,40),gold,[.29,.83,.10]);
-  stroke(g,[[.29,.53,.09],[.29,.82,.09]],.009,gold);
-  leaf(g,[.29,.75,.115],-.40,.13,true);
- }
- for(const x of [-.045,.048])mesh(g,new THREE.CircleGeometry(.008,8),dark,[x,1.15,.055]);
- stroke(g,[[-.018,1.085,.052],[.020,1.082,.052]],.004,paper(0xa3616a));
- return g;
+function willow(parent){
+ const tree=new THREE.Group();tree.position.set(-.05,.015,.09);parent.add(tree);
+ illustratedPaper(tree,'./assets/willow-cutout.png',3.30,3.30,[0,1.65,0]);
+ return tree;
+}
+// Unchanged Dai Dunbang stamp photographs mapped onto traced paper outlines.
+// Faces, costumes and poses remain exactly as published.
+const gardenFigureOutline=[[354,178],[364,183],[369,196],[366,213],[376,224],[383,241],[386,258],[392,276],[390,296],[383,313],[390,338],[399,360],[403,391],[414,421],[400,430],[361,435],[334,431],[324,425],[326,417],[339,413],[345,404],[341,390],[332,376],[326,363],[329,351],[319,355],[305,370],[290,381],[279,380],[286,367],[302,356],[316,338],[322,319],[319,302],[317,287],[309,275],[298,271],[297,263],[294,252],[294,241],[302,230],[316,223],[332,221],[335,214],[329,205],[328,195],[335,187],[343,183]];
+const dreamCoupleOutline=[[435,214],[455,211],[469,220],[491,211],[506,226],[523,226],[533,242],[524,255],[536,271],[542,294],[564,313],[597,322],[627,338],[639,325],[637,305],[649,279],[667,269],[681,280],[699,276],[719,291],[725,308],[720,325],[729,330],[727,304],[737,278],[757,265],[786,261],[815,271],[839,287],[837,311],[850,328],[841,348],[855,359],[868,376],[877,397],[871,418],[850,428],[825,434],[800,444],[795,479],[793,522],[785,566],[785,609],[799,678],[777,685],[789,706],[770,709],[758,699],[737,714],[711,727],[677,744],[651,748],[619,734],[595,720],[572,696],[551,677],[542,644],[511,645],[494,631],[463,642],[439,631],[421,617],[423,593],[437,567],[457,549],[463,530],[454,505],[451,476],[455,446],[458,421],[460,394],[457,370],[457,347],[469,326],[451,318],[436,307],[424,310],[416,299],[414,281],[403,267],[409,251],[416,244],[409,232],[423,225]];
+function sourceFigure(parent,kind,position,height){
+ const garden=kind==='garden',outline=garden?gardenFigureOutline:dreamCoupleOutline;
+ const file=garden?'./assets/peony-dai-1984-garden.png':'./assets/peony-dai-1984-dream.jpg';
+ const sourceWidth=garden?965:1080,sourceHeight=garden?558:1415;
+ const xs=outline.map(p=>p[0]),ys=outline.map(p=>p[1]);
+ const cx=(Math.min(...xs)+Math.max(...xs))/2,bottom=Math.max(...ys),unit=height/(bottom-Math.min(...ys));
+ const shape=new THREE.Shape(outline.map(([x,y])=>new THREE.Vector2((x-cx)*unit,(bottom-y)*unit)));
+ const geometry=new THREE.ShapeGeometry(shape),pos=geometry.getAttribute('position'),uv=geometry.getAttribute('uv');
+ for(let i=0;i<pos.count;i++)uv.setXY(i,(pos.getX(i)/unit+cx)/sourceWidth,1-(bottom-pos.getY(i)/unit)/sourceHeight);
+ const group=new THREE.Group();group.position.set(...position);parent.add(group);
+ const sheet=illustratedPaper(group,file,1,1,[0,0,0]);sheet.geometry.dispose();sheet.geometry=geometry;
+ const tab=mesh(group,new THREE.PlaneGeometry(height*.14,.16),ivory,[0,.012,-.07]);tab.rotation.x=-Math.PI/2;
+ return group;
 }
 function pavilion(parent){
  const g=new THREE.Group();parent.add(g);
@@ -164,6 +162,7 @@ function peony(parent){
    petals.push({sheet,layer,phase:j*.73});
   }
  }
+ fallback.scale.set(1.20,.18,1.20);
  const bowl=mesh(fallback,new THREE.SphereGeometry(1.02,48,24,0,Math.PI*2,0,Math.PI/2),paper(0xd396aa),[0,.11,0]);bowl.scale.y=.45;bowl.receiveShadow=false;
  for(let i=0;i<23;i++){
   const a=i/23*Math.PI*2,r=.52;
@@ -179,7 +178,8 @@ function peony(parent){
   const source=gltf.scene.getObjectByProperty('isMesh',true);
   if(!source)throw new Error('The peony asset contains no mesh');
   // Keep the flower head; its source stem would protrude through the book.
-  const geometry=extractBloomGeometry(source.geometry,.28);
+  const head=extractBloomGeometry(source.geometry,.28);
+  const geometry=openBloomGeometry(head);head.dispose();
   const src=source.material;
   const material=new THREE.MeshPhysicalMaterial({
    map:src.map,normalMap:src.normalMap,roughnessMap:src.roughnessMap,
@@ -211,18 +211,18 @@ function rock(parent,position,size){
 
 export function createPeonySpread(left,right){
  const lp=new THREE.Group(),rp=new THREE.Group();lp.position.set(-2.43,.10,.08);rp.position.set(2.04,.10,-.08);left.add(lp);right.add(rp);
- const garden=new THREE.Group();garden.position.set(.10,.02,-1.07);lp.add(garden);moonGate(garden);const twigs=willow(garden);
+ const garden=new THREE.Group();garden.position.set(.10,.02,-1.07);lp.add(garden);moonGate(garden);const willowPaper=willow(garden);
  // A shaped paper path and pool give the flat page its own quiet composition.
  const path=new THREE.Shape();path.moveTo(-.98,-1);path.bezierCurveTo(-1.38,.5,-.10,.7,-.72,1.88);path.lineTo(.08,1.88);path.bezierCurveTo(.63,.43,-.72,.14,-.37,-1);path.closePath();
  const pathMesh=mesh(lp,new THREE.ShapeGeometry(path,32),paper(0xd3d5be),[0,.025,.35]);pathMesh.rotation.x=-Math.PI/2;
  for(let i=0;i<6;i++){
   const stone=mesh(lp,new THREE.CylinderGeometry(.21,.24,.025,6),ivory,[-.23+Math.sin(i*.8)*.25,.05,1.48-i*.36]);stone.scale.z=.58;stone.rotation.y=i*.7;
  }
- const liniang=figure(lp,[.48,.055,.57],{scale:1.13});liniang.rotation.y=-.13;
+ const liniang=sourceFigure(lp,'garden',[.43,.055,.63],2.18);liniang.rotation.y=-.13;
  plaque(lp,'Du Liniang’s garden','SCENE 10 · THE INTERRUPTED DREAM',[-.02,.065,2.12],2.22);
- const flower=peony(rp);const theatre=pavilion(flower.root);theatre.position.set(0,1.14,-.36);theatre.scale.setScalar(.86);
+ const flower=peony(rp);const theatre=pavilion(flower.root);theatre.position.set(0,.28,-.12);theatre.scale.setScalar(.98);
  const dream=new THREE.Group();dream.position.set(0,.015,0);theatre.add(dream);
- figure(dream,[-.17,.14,.10],{scale:.57});const scholar=figure(dream,[.19,.14,-.04],{scholar:true,scale:.59});scholar.rotation.y=-.16;
+ sourceFigure(dream,'dream',[0,.15,.63],.94);
  const moon=new THREE.Group();moon.position.set(.72,1.45,-1.47);rp.add(moon);
  const moonMap=texture(512,512,(c,w,h)=>{
   const grad=c.createRadialGradient(w*.40,h*.35,20,w*.5,h*.5,w*.5);grad.addColorStop(0,'#f8e9dd');grad.addColorStop(1,'#d8adba');c.fillStyle=grad;c.fillRect(0,0,w,h);
@@ -250,14 +250,19 @@ export function createPeonySpread(left,right){
   progress=reduced?target:THREE.MathUtils.damp(progress,target,2.5,dt);
   if(Math.abs(target-progress)<.0005)progress=target;
   flower.update(progress);
-  theatre.scale.y=.82+progress*.04;
+  theatre.scale.y=.98;
   dream.visible=progress>.02;dream.scale.y=Math.max(.001,progress);
   moon.visible=progress>.015;moon.scale.setScalar(Math.max(.001,progress));moon.position.y=1.45+progress*1.62;
-  twigs.forEach((t,i)=>{t.rotation.z=reduced?0:Math.sin(elapsed*.48+i)*.018;});
+  willowPaper.rotation.z=reduced?0:Math.sin(elapsed*.42)*.003;
   wings.forEach((w,i)=>{w.rotation.y=(i?1:-1)*(.3+(reduced?0:Math.sin(elapsed*2.0)*.09)*(progress*.7+.3));});
  }
  update(0,true);
- return {left:lp,right:rp,anchor:flower.root,hitTargets,toggle,update,ready:flower.ready,isDream:()=>!!target,
+ return {left:lp,right:rp,anchor:flower.root,hitTargets,toggle,update,ready:Promise.all([flower.ready,...illustrationLoads]).then(()=>{
+ document.getElementById('scene').dataset.peonyIllustrations='loaded';
+ }).catch(error=>{
+ console.warn('Peony illustration did not load',error);
+ document.getElementById('scene').dataset.peonyIllustrations='failed';
+ }),isDream:()=>!!target,
   activateHit(object){let o=object;while(o){if(hitTargets.includes(o)){toggle();return true;}o=o.parent;}return false;},
  };
 }

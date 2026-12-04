@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import * as THREE from './assets/three.module.js';
-import {extractBloomGeometry} from './peony-geometry.js';
+import {extractBloomGeometry,openBloomGeometry} from './peony-geometry.js';
 
 const file=readFileSync(new URL('./assets/peony-mint.glb',import.meta.url));
 assert.equal(file.toString('ascii',0,4),'glTF');
@@ -48,4 +48,22 @@ test('source normals and texture coordinates survive without modifying the sourc
 });
 test('an invalid cut fails explicitly so the illustrated fallback can remain',()=>{
  assert.throws(()=>extractBloomGeometry(source,10),/No peony petals/);
+});
+
+test('opened bloom clears the entire pavilion footprint and preserves texture data',()=>{
+ const before=flower.attributes.position.array.slice(),open=openBloomGeometry(flower);
+ const p=open.attributes.position,n=open.attributes.normal;
+ let innerCount=0;
+ for(let i=0;i<p.count;i++){
+  const r=Math.hypot(p.getX(i),p.getZ(i));
+  if(r<.85){innerCount++;assert(p.getY(i)<.28,'No central petal intersects the pavilion floor');}
+  assert(Number.isFinite(p.getX(i)+p.getY(i)+p.getZ(i)));
+  assert(Math.abs(Math.hypot(n.getX(i),n.getY(i),n.getZ(i))-1)<1e-5);
+ }
+ assert(innerCount>1000,'Test the dense central petals of the real asset');
+ assert.deepEqual(open.attributes.uv.array,flower.attributes.uv.array);
+ assert.deepEqual(open.index.array,flower.index.array,'No holes or jagged triangle cuts');
+ assert.deepEqual(flower.attributes.position.array,before,'Keep source head reusable');
+ const size=open.boundingBox.getSize(new THREE.Vector3());
+ assert(Math.max(size.x,size.z)>3.2&&size.y<.75,'A broad shallow bloom fits the page');
 });
