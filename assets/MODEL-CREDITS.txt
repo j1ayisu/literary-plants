@@ -97,11 +97,19 @@ Botanical display reference: Giraud’s plate already credited in the archive.
 
 
 WORDSWORTH / DAFFODILS
-Original procedural paper landscape: lake, layered hills, woodland tree,
-clouds, 25 flowers, poetry leaf and paper stars. Created with AI coding assistance.
-No third-party geometry, image or texture is embedded in the new 3D scene.
-Six tepals, flared open corona, fine stamens and strap leaves are stylized from:
-https://www.rhs.org.uk/plants/daffodils
+Botanical illustration: Pierre-Joseph Redouté, Narcissus pseudonarcissus,
+Les liliacées, volume 3, plate 158. Public domain; cleaned reproduction via
+Wikimedia Commons (uploaded by Stefdn). The source JPG is bundled unchanged:
+assets/daffodil-redoute.jpg (3944 x 5504 pixels).
+https://commons.wikimedia.org/wiki/File:Narcissus_pseudonarcissus_-_Les_liliac%C3%A9es_-_vol._3_-_t._158_-_clean.jpg
+Flower heads, trumpets and leaves are traced paper meshes mapped to the original
+scan. Geometry bends, raised layers, mirroring, scales and planting arrangements
+are display adaptations. Five foreground flowers and nine smaller shore flowers.
+No generated flower image or downloaded flower model is used.
+Paper construction reference only (no image/template embedded):
+https://liagriffith.com/make-your-own-crepe-paper-daffodils/
+Original procedural scenery: lake, layered hills, woodland tree, clouds, stems,
+paper supports, poetry leaf and paper stars. Created with AI coding assistance.
 The recollection animation is a curatorial interpretation, not a reconstruction.
 Public-domain text: William Wordsworth, Poems (1815), volume 1, I wandered lonely.
 https://en.wikisource.org/wiki/Poems_(Wordsworth,_1815)/Volume_1/I_wandered_lonely
