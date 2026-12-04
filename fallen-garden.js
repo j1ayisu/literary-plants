@@ -67,6 +67,35 @@ function grass(parent,x,z,size){
  }
  return g;
 }
+function moonGate(parent){
+ const g=new THREE.Group();g.name='Folded garden wall with open moon gate';g.position.set(-.04,.035,-1.94);parent.add(g);
+ const plaster=paper(0xd7d9cc),cutEdge=paper(0xa9b1a0),coping=paper(0x79887c);
+ const wall=new THREE.Shape();
+ wall.moveTo(-1.96,0);wall.lineTo(1.96,0);wall.lineTo(1.96,1.72);
+ wall.bezierCurveTo(1.12,1.70,.90,2.13,.02,2.13);
+ wall.bezierCurveTo(-.88,2.13,-1.13,1.70,-1.96,1.72);wall.closePath();
+ // A real opening, with a thin card edge. All pieces share the left page's
+ // fold hierarchy, so the wall closes before the leaf starts turning.
+ const aperture=new THREE.Path();aperture.absarc(.02,1.02,.92,0,Math.PI*2,true);wall.holes.push(aperture);
+ mesh(g,new THREE.ExtrudeGeometry(wall,{depth:.035,bevelEnabled:false,curveSegments:48}),[plaster,cutEdge]);
+ const rim=new THREE.Shape();rim.absarc(.02,1.02,.982,0,Math.PI*2,false);
+ const inner=new THREE.Path();inner.absarc(.02,1.02,.922,0,Math.PI*2,true);rim.holes.push(inner);
+ mesh(g,new THREE.ExtrudeGeometry(rim,{depth:.026,bevelEnabled:false,curveSegments:64}),[coping,cutEdge],[0,0,.036]);
+ // Two narrow layers follow the curved cap, like scored and folded paper.
+ const cap=wall.getPoints(48).filter(v=>v.y>1.6).map(v=>[v.x,v.y,.025]);
+ stroke(g,cap,.018,coping);
+ stroke(g,cap.map(([x,y,z])=>[x,y-.055,z+.012]),.007,cutEdge);
+ for(const x of [-1.72,1.72]){
+  const foot=new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(.33,0),new THREE.Vector2(0,.62)]);
+  const m=mesh(g,new THREE.ShapeGeometry(foot),plaster,[x,0,-.02]);m.rotation.y=Math.PI/2;
+ }
+ // A small folded return on either side gives the wall visible depth.
+ for(const sign of [-1,1]){
+  const wing=mesh(g,new THREE.BoxGeometry(.24,1.72,.035),plaster,[sign*2.07,.86,.045]);wing.rotation.y=sign*.38;
+  const edge=mesh(g,new THREE.BoxGeometry(.25,.04,.065),coping,[sign*2.07,1.73,.045]);edge.rotation.y=sign*.38;
+ }
+ return g;
+}
 function scholarRock(parent){
  const holder=new THREE.Group();holder.name='Taihu Scholar Rock · Polyfork';holder.position.set(1.39,.035,-.49);holder.rotation.y=-.35;parent.add(holder);
  // A small folded-stone fallback keeps the composition intact if loading fails.
@@ -86,7 +115,7 @@ function scholarRock(parent){
  return ready;
 }
 export function createFallenGarden(left,right){
- bamboo(left);gardenPath(left);
+ moonGate(left);bamboo(left);gardenPath(left);
  for(const [x,z,s]of [[1.18,-.21,1],[-1.62,1.04,.85],[-1.42,-.74,.8]])grass(left,x,z,s);
  grass(right,1.77,1.23,.9);
  return {ready:scholarRock(left)};

@@ -1,6 +1,6 @@
 import * as THREE from './assets/three.module.js';
 import {createPeachTree} from './peach-tree.js?v=1';
-import {createFallenGarden} from './fallen-garden.js?v=1';
+import {createFallenGarden} from './fallen-garden.js?v=2';
 
 // A paper garden for chapters 23 and 27. Scenery is curatorial staging;
 // the figure retains Dai Dunbang's published brushwork, face and costume.
@@ -41,7 +41,9 @@ function petalGeometry(){
 }
 const petalGeo=petalGeometry(),petalMats=[paper(0xe7b9bd),paper(0xf0d3cc),paper(0xd99fa9),paper(0xe8c4bb)];
 function sourceFigure(parent){
- const outline=[[166,145],[170,114],[179,97],[168,88],[173,65],[172,42],[187,29],[212,28],[225,21],[242,27],[254,40],[263,59],[265,78],[261,92],[277,108],[294,122],[308,141],[322,154],[330,174],[323,188],[330,206],[342,209],[357,218],[363,239],[380,259],[454,309],[455,314],[370,268],[393,313],[409,339],[396,367],[378,348],[375,381],[362,406],[345,436],[338,468],[329,507],[316,511],[322,481],[300,488],[309,462],[292,438],[276,435],[261,455],[245,486],[227,511],[194,528],[158,531],[177,523],[193,502],[205,479],[213,452],[219,416],[225,380],[229,342],[227,306],[216,274],[211,249],[215,216],[210,198],[215,181],[213,161],[211,140],[211,124],[188,111],[176,116]];
+ // Image-space trace with a little paper outside the ink. In particular, the
+ // forehead-to-nose curve must never cut diagonally through the face (y 78–118).
+ const outline=[[163,146],[166,115],[174,98],[163,90],[167,70],[166,54],[170,40],[183,27],[203,23],[213,24],[224,17],[240,19],[253,27],[259,41],[266,55],[268,70],[269,79],[273,89],[277,97],[278,105],[277,113],[272,119],[265,122],[265,128],[278,139],[295,143],[309,146],[323,157],[333,174],[327,188],[334,206],[344,210],[360,218],[366,239],[383,258],[457,309],[458,316],[373,271],[396,313],[412,339],[398,370],[380,351],[378,382],[365,407],[348,438],[341,469],[332,509],[314,515],[319,486],[298,491],[306,464],[289,440],[278,438],[264,458],[248,489],[230,514],[196,531],[155,534],[175,520],[190,500],[202,477],[210,450],[216,414],[222,379],[226,342],[224,307],[213,275],[208,250],[212,217],[207,198],[212,181],[210,162],[208,142],[208,126],[188,114],[175,119]];
  const unit=2.62/510,cx=278,bottom=531;
  const sh=new THREE.Shape(outline.map(([x,y])=>new THREE.Vector2((x-cx)*unit,(bottom-y)*unit)));
  const geo=new THREE.ShapeGeometry(sh),p=geo.attributes.position,uv=geo.attributes.uv;
@@ -55,7 +57,9 @@ function sourceFigure(parent){
   document.getElementById('scene').dataset.fallenIllustration='failed';resolve();
  });
  map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
- const mat=new THREE.MeshStandardMaterial({map,roughness:1,side:THREE.DoubleSide,envMapIntensity:.10});
+ // Keep the source painting's delicate facial ink readable under bright
+ // exhibition lighting. Its printed paper still casts its silhouette shadow.
+ const mat=new THREE.MeshBasicMaterial({map,side:THREE.DoubleSide,toneMapped:false});
  const g=new THREE.Group();g.position.set(.22,.055,.45);g.rotation.y=-.05;parent.add(g);
  const figure=mesh(g,geo,mat);figure.receiveShadow=false;
  // The complete, unchanged source is retained beside its attribution in Credits.
@@ -129,7 +133,10 @@ export function createFallenSpread(left,right){
  }
  const suspended=[];
  for(let i=0;i<9;i++){
-  const p=mesh(lp,petalGeo,petalMats[i%4],[-.8+Math.sin(i*2.4)*.95,.8+i*.23,-.12+Math.cos(i)*.16]);
+  let x=-.8+Math.sin(i*2.4)*.95;const y=.8+i*.23;
+  // Keep the drifting petals clear of the restored face in both camera views.
+  if(y>1.9&&x>-.55&&x<.55)x=.88+(i%2)*.10;
+  const p=mesh(lp,petalGeo,petalMats[i%4],[x,y,-.12+Math.cos(i)*.16]);
   p.scale.setScalar(.45);p.rotation.set(.16,i*.47,i*.9);suspended.push({p,y:p.position.y});
  }
  let target=0,progress=0,time=0;

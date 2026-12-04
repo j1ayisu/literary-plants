@@ -99,6 +99,10 @@ crown above the painted figure. Botanical and modeling references are listed
 in Credits; no external tree model or tutorial texture is embedded.
 
 `fallen-garden.js` adds a small Polyfork Taihu Scholar Rock (CC BY 4.0),
-folded paper bamboo, six stepping stones and sparse grass. The 92.8 KB GLB
+a curved paper garden wall with an open moon gate, folded bamboo, six stepping stones and sparse grass. The 92.8 KB GLB
 is served locally, credited in Sources, and has a folded-stone fallback.
 All additions belong to the existing page groups and fold with the scene.
+
+The Daiyu silhouette is traced with a small margin beyond the facial ink and hair.
+The source image stays unchanged; unlit printed-paper shading preserves its fine
+facial lines, and drifting petals avoid the face in both viewing distances.
