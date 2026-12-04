@@ -1,4 +1,6 @@
 import * as THREE from './assets/three.module.js';
+import {GLTFLoader} from './assets/vendor/loaders/GLTFLoader.js';
+import {extractBloomGeometry} from './peony-geometry.js';
 
 // An original paper theatre for Scene 10: a garden seen, then imagined.
 // Its unfolding architecture is an interpretation, not a historical reconstruction.
@@ -140,6 +142,7 @@ function pavilion(parent){
 }
 function peony(parent){
  const root=new THREE.Group();root.position.set(.15,.12,.03);parent.add(root);
+ const fallback=new THREE.Group();root.add(fallback);
  const petals=[],pinkColors=[0xcc829b,0xd18da3,0xde9eae,0xe7bac5];
  // Broad, gently ruffled petals: open cupped sheets, not concentric rigid discs.
  for(let layer=0;layer<4;layer++){
@@ -155,24 +158,50 @@ function peony(parent){
     p.setXYZ(k,u*width,y,.09+length*v);
    }
    g.computeVertexNormals();const hinge=new THREE.Group();hinge.rotation.y=j/count*Math.PI*2+layer*.42;
-   hinge.position.y=.19-layer*.04+j*.0018;root.add(hinge);
+   hinge.position.y=.19-layer*.04+j*.0018;fallback.add(hinge);
    const mat=paper(pinkColors[layer]);mat.emissive.set(pinkColors[layer]);mat.emissiveIntensity=.28;
    const sheet=mesh(hinge,g,mat);sheet.receiveShadow=false;sheet.castShadow=false;
    petals.push({sheet,layer,phase:j*.73});
   }
  }
- const bowl=mesh(root,new THREE.SphereGeometry(1.02,48,24,0,Math.PI*2,0,Math.PI/2),paper(0xd396aa),[0,.11,0]);bowl.scale.y=.45;bowl.receiveShadow=false;
+ const bowl=mesh(fallback,new THREE.SphereGeometry(1.02,48,24,0,Math.PI*2,0,Math.PI/2),paper(0xd396aa),[0,.11,0]);bowl.scale.y=.45;bowl.receiveShadow=false;
  for(let i=0;i<23;i++){
   const a=i/23*Math.PI*2,r=.52;
-  stroke(root,[[Math.cos(a)*r,.25,Math.sin(a)*r],[Math.cos(a)*r*1.03,.44,Math.sin(a)*r*1.03]],.006,gold);
-  mesh(root,new THREE.SphereGeometry(.023,8,6),gold,[Math.cos(a)*r*1.03,.45,Math.sin(a)*r*1.03]);
+  stroke(fallback,[[Math.cos(a)*r,.25,Math.sin(a)*r],[Math.cos(a)*r*1.03,.44,Math.sin(a)*r*1.03]],.006,gold);
+  mesh(fallback,new THREE.SphereGeometry(.023,8,6),gold,[Math.cos(a)*r*1.03,.45,Math.sin(a)*r*1.03]);
  }
  for(let i=0;i<7;i++){
   const a=i/7*Math.PI*2;
   const l=leaf(parent,[.15+Math.cos(a)*.56,.08,.03+Math.sin(a)*.56],0,.85);l.rotation.set(-1.05,a,0);l.rotation.z=-.18;
  }
- const hit=mesh(root,new THREE.SphereGeometry(1.28,24,16),new THREE.MeshBasicMaterial({visible:false}),[0,.45,0]);hit.scale.y=.70;
- return {root,petals,hit};
+ const detailed=new THREE.Group();root.add(detailed);let loaded=false;
+ const ready=new GLTFLoader().loadAsync('./assets/peony-mint.glb').then(gltf=>{
+  const source=gltf.scene.getObjectByProperty('isMesh',true);
+  if(!source)throw new Error('The peony asset contains no mesh');
+  // Keep the flower head; its source stem would protrude through the book.
+  const geometry=extractBloomGeometry(source.geometry,.28);
+  const src=source.material;
+  const material=new THREE.MeshPhysicalMaterial({
+   map:src.map,normalMap:src.normalMap,roughnessMap:src.roughnessMap,
+   color:0xf1dfe3,roughness:.76,metalness:0,side:THREE.DoubleSide,
+   sheen:.32,sheenColor:new THREE.Color(0xffdce5),sheenRoughness:.85,
+   envMapIntensity:.32,
+  });
+  material.normalScale.set(.36,.36);
+  const bloom=mesh(detailed,geometry,material);bloom.rotation.y=.22;
+  bloom.receiveShadow=false; // Preserve the soft petal shading beneath the pavilion.
+  fallback.visible=false;loaded=true;
+  document.getElementById('scene').dataset.peonyModel='loaded';
+  source.geometry.dispose();
+ }).catch(error=>{
+  console.warn('Peony model did not load; using the paper flower.',error);
+  document.getElementById('scene').dataset.peonyModel='fallback';
+ });
+ const hit=mesh(root,new THREE.SphereGeometry(1.45,24,16),new THREE.MeshBasicMaterial({visible:false}),[0,.72,0]);hit.scale.y=.72;
+ return {root,hit,ready,update(progress){
+  detailed.scale.set(1+progress*.10,1-progress*.08,1+progress*.10);
+  if(!loaded)petals.forEach(({sheet})=>{sheet.rotation.x=-.05+progress*.14;sheet.scale.setScalar(1+progress*.14);});
+ }};
 }
 function rock(parent,position,size){
  const s=new THREE.Shape();s.moveTo(-.38,0);s.lineTo(-.43,.4);s.lineTo(-.22,.53);s.lineTo(-.3,.8);s.lineTo(-.07,1.16);s.lineTo(.13,1.24);s.lineTo(.29,.96);s.lineTo(.17,.7);s.lineTo(.39,.4);s.lineTo(.28,0);s.closePath();
@@ -191,7 +220,7 @@ export function createPeonySpread(left,right){
  }
  const liniang=figure(lp,[.48,.055,.57],{scale:1.13});liniang.rotation.y=-.13;
  plaque(lp,'Du Liniang’s garden','SCENE 10 · THE INTERRUPTED DREAM',[-.02,.065,2.12],2.22);
- const flower=peony(rp);const theatre=pavilion(flower.root);theatre.position.set(0,.74,-.06);theatre.scale.setScalar(.95);
+ const flower=peony(rp);const theatre=pavilion(flower.root);theatre.position.set(0,1.14,-.36);theatre.scale.setScalar(.86);
  const dream=new THREE.Group();dream.position.set(0,.015,0);theatre.add(dream);
  figure(dream,[-.17,.14,.10],{scale:.57});const scholar=figure(dream,[.19,.14,-.04],{scholar:true,scale:.59});scholar.rotation.y=-.16;
  const moon=new THREE.Group();moon.position.set(.72,1.45,-1.47);rp.add(moon);
@@ -220,15 +249,15 @@ export function createPeonySpread(left,right){
   if(visible)elapsed+=dt;
   progress=reduced?target:THREE.MathUtils.damp(progress,target,2.5,dt);
   if(Math.abs(target-progress)<.0005)progress=target;
-  flower.petals.forEach(({sheet,layer})=>{sheet.rotation.x=-.05+progress*.14;sheet.scale.setScalar(1+progress*.14);});
-  theatre.scale.y=.89+progress*.06;
+  flower.update(progress);
+  theatre.scale.y=.82+progress*.04;
   dream.visible=progress>.02;dream.scale.y=Math.max(.001,progress);
   moon.visible=progress>.015;moon.scale.setScalar(Math.max(.001,progress));moon.position.y=1.45+progress*1.62;
   twigs.forEach((t,i)=>{t.rotation.z=reduced?0:Math.sin(elapsed*.48+i)*.018;});
   wings.forEach((w,i)=>{w.rotation.y=(i?1:-1)*(.3+(reduced?0:Math.sin(elapsed*2.0)*.09)*(progress*.7+.3));});
  }
  update(0,true);
- return {left:lp,right:rp,anchor:flower.root,hitTargets,toggle,update,isDream:()=>!!target,
+ return {left:lp,right:rp,anchor:flower.root,hitTargets,toggle,update,ready:flower.ready,isDream:()=>!!target,
   activateHit(object){let o=object;while(o){if(hitTargets.includes(o)){toggle();return true;}o=o.parent;}return false;},
  };
 }

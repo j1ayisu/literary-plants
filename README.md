@@ -49,7 +49,7 @@ Pull the latest changes before editing. For changes to the same files, use separ
 
 ## Credits and source materials
 
-The original Saint-Exupéry illustration, AI-assisted cutout, detailed Mint rose model, fonts and Three.js are credited in the website's **Sources & credits** panel and in the bundled asset license files. The Mint model is CC0; Three.js is MIT; IBM Plex Mono is OFL. Keep the credits with redistributed materials. This export does not assign a new blanket license to the source illustrations.
+The original Saint-Exupéry illustration, AI-assisted cutout, detailed Mint rose and peony models, fonts and Three.js are credited in the website's **Sources & credits** panel and in the bundled asset license files. The Mint models are CC0; Three.js is MIT; IBM Plex Mono is OFL. Keep the credits with redistributed materials. This export does not assign a new blanket license to the source illustrations.
 
 
 ## Alice pop-up chapter
@@ -64,6 +64,14 @@ Validation: `node --test chapter-motion.test.mjs`. Serve this directory with `py
 
 ## The Peony Pavilion
 
-`peony-scene.js` creates a paper moon gate, willow, Du Liniang with a silk fan, layered tree-peony petals, garden rocks, and a small folding pavilion. **Enter the dream**, or clicking the flower, pavilion, moon or butterfly, spreads the petals and reveals two dream figures and a rising paper moon. **Return to the garden** reverses the scene. These are interpretive designs for Scene 10; the existing Index source image and research remain unchanged. Dream state persists across chapters until reload. Reduced motion removes the unfolding animation. The accessible button provides the same interaction as the 3D targets.
+`peony-scene.js` creates a paper moon gate, willow, Du Liniang with a silk fan, a detailed peony flower head, garden rocks, and a small folding pavilion. The flower uses Mint’s CC0 Pink Peony Flower GLB with its original UVs and smooth normals; `peony-geometry.js` isolates the head from the stem and normalizes its size. A procedural paper flower remains as a load-failure fallback. **Enter the dream**, or clicking the flower, pavilion, moon or butterfly, gently expands the bloom and reveals two dream figures and a rising paper moon. **Return to the garden** reverses the scene. These are interpretive designs for Scene 10; the existing Index source image and research remain unchanged. Dream state persists across chapters until reload. Reduced motion removes the unfolding animation. The accessible button provides the same interaction as the 3D targets.
 
 The transition regression checks cover all twelve routes among Contents and the three built chapters, including cancellation and reversal.
+
+### Peony model source
+
+- Source: https://mint.gg/free-3d-models/pink-peony-flower
+- License: CC0 1.0; published by Mint as a Mint Modeler generated asset.
+- Original: `assets/peony-mint.glb`, 1,745,712 bytes, 19,142 triangles, embedded textures.
+- Adaptation: retain triangles above local Y=0.28, compact positions/normals/UVs, normalize the head to width 2.75, and use a nonmetallic petal material with restrained sheen. The source GLB stays unmodified. The pavilion is lifted slightly to accommodate the fuller bloom.
+- Check geometry: `node --test peony-geometry.test.mjs`.
