@@ -40,7 +40,7 @@ export const items = [
 
  {id:'peony',name:'The peony',names:'Paeonia suffruticosa (tree peony)',work:'The Peony Pavilion',author:'Tang Xianzu',year:'1598',
   scene:'Scene 10, “The Interrupted Dream” · performed as Kunqu opera',
-  theme:'Desire & youth',
+  theme:'Desire & youth',ready:true,chapter:'peony',
   image:'assets/the-peony.png',imageAlt:'Contemporary illustration of a garden pavilion rising from a vast pink peony, with two figures inside, a pale moon, willow, rocks and lotus leaves',caption:'Illustration by YUGAWEI yu<br>Via Behance',
   copy:'A bloom at the meeting point of the garden, the imagination, and desire.',
   question:'What can a flower make imaginable?',

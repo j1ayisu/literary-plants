@@ -4,9 +4,9 @@ A digital archive for UCLA DH 150, with a three-dimensional pop-up book and six 
 
 ## Website
 
-- `index.html` is Display, with the closed-book opening, numbered contents, the Little Prince chapter and the Alice rose-painting chapter.
+- `index.html` is Display, with the closed-book opening, numbered contents, the Little Prince chapter, the Alice rose-painting chapter, and The Peony Pavilion.
 - `archive.html` is Index, with six illustrated entries, introductions and curatorial readings. Image credits are in the Sources & credits panel.
-- Two 3D chapters are built: The Little Prince and Alice’s Adventures in Wonderland. Four further pop-up chapters remain in preparation. The Index contains the six archive entries and recorded AI analysis.
+- Three 3D chapters are built: The Little Prince, Alice’s Adventures in Wonderland, and The Peony Pavilion. Three further pop-up chapters remain in preparation. The Index contains the six archive entries and recorded AI analysis.
 
 ## Run locally
 
@@ -36,6 +36,7 @@ Keep `assets/` and its subfolders intact. Pull the latest changes before editing
 | Book scene and gestures | `app.js` |
 | Page-turn sequencing | `chapter-motion.js` (current); `book-motion.js` (legacy) |
 | Alice garden and painting | `alice-scene.js` |
+| Peony garden and dream | `peony-scene.js` |
 | Binding and paper materials | `book-binding.js` |
 | Rose, glass and decorations | `scene-detail.js` |
 | Opening sequence | `intro.js`, `intro.css` |
@@ -53,10 +54,16 @@ The original Saint-Exupéry illustration, AI-assisted cutout, detailed Mint rose
 
 ## Alice pop-up chapter
 
-The Display now includes two playable chapters: `#prince` and `#alice`. Contents, Prev/Next, arrow keys, horizontal drags, and the bookmark work across both chapters. Each turn folds the current exhibit completely, turns a bowed paper leaf, then unfolds the destination. Short or cancelled drags return to the starting chapter. The opening still stops at Contents.
+The Display includes three playable chapters: `#prince`, `#alice`, and `#peony`. Contents, Prev/Next, arrow keys, horizontal drags, and the bookmark work across all three chapters. Each turn folds the current exhibit completely, turns a bowed paper leaf, then unfolds the destination. Short or cancelled drags return to the starting chapter. The opening still stops at Contents.
 
 Alice’s chapter is an original procedural paper garden: three spade-card gardeners (Two, Five and Seven), a layered hedge arch, a chessboard path, a branching tree with five curved-petal white roses, paint pots, and brushes. Click a rose or use **Paint a rose** to apply red paint. **Start again** restores the white flowers. Painting state is retained when changing chapters within the current page, and resets on reload. The accessible controls provide the same interaction without precise 3D pointing. Index links open the matching chapter.
 
 New scene code is in `alice-scene.js`; transition sequencing is in `chapter-motion.js`. The existing Index images and research text remain intact. No new third-party assets or runtime dependencies were introduced. The original sculpture/illustration is an interpretation of chapter VIII, with credit in Sources.
 
 Validation: `node --test chapter-motion.test.mjs`. Serve this directory with `python3 -m http.server 4318 --bind 127.0.0.1`.
+
+## The Peony Pavilion
+
+`peony-scene.js` creates a paper moon gate, willow, Du Liniang with a silk fan, layered tree-peony petals, garden rocks, and a small folding pavilion. **Enter the dream**, or clicking the flower, pavilion, moon or butterfly, spreads the petals and reveals two dream figures and a rising paper moon. **Return to the garden** reverses the scene. These are interpretive designs for Scene 10; the existing Index source image and research remain unchanged. Dream state persists across chapters until reload. Reduced motion removes the unfolding animation. The accessible button provides the same interaction as the 3D targets.
+
+The transition regression checks cover all twelve routes among Contents and the three built chapters, including cancellation and reversal.

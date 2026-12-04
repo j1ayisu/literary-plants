@@ -22,3 +22,12 @@
 .paint-hint{display:block;margin-top:6px;font-size:.75rem;color:var(--muted);}
 .no-webgl .alice-controls{display:none;}
 @media(max-width:650px){.alice-controls{top:17px;left:0;right:0;max-width:none;text-align:center;}.paint-actions{justify-content:center;margin:7px 0 3px;gap:26px;}.alice-controls .label,.paint-hint{display:none;}.book-stage[data-chapter=alice] .hotspot-label{display:none;}}
+
+/* The Peony Pavilion keeps its dream control in the exhibition margin. */
+.peony-controls{position:absolute;top:28px;right:0;z-index:3;text-align:right;max-width:290px;}
+.peony-controls .label{font-size:.75rem;letter-spacing:.05em;color:#676f67;}
+#enter-dream{font-size:.875rem;color:#8c4866;text-decoration-color:#8c486670;margin:10px 0 8px;padding:4px 0;}
+#dream-status{font-size:.8125rem;color:var(--muted);}
+.dream-hint{display:block;font-size:.75rem;color:var(--muted);margin-top:6px;}
+.no-webgl .peony-controls{display:none;}
+@media(max-width:650px){.peony-controls{top:17px;left:0;right:0;max-width:none;text-align:center;}.peony-controls .label,.dream-hint{display:none;}#enter-dream{margin:4px 0 6px;}#dream-status{font-size:.75rem;}}
