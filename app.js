@@ -4,7 +4,7 @@ import {transitionPose,advanceTransition,dragDestination,commitDrag} from './cha
 import {refineLighting,createRoseDisplay,decorateSpread} from './scene-detail.js?v=5';
 import {createAliceSpread} from './alice-scene.js?v=1';
 import {createPeonySpread} from './peony-scene.js?v=3';
-import {createFallenSpread} from './fallen-scene.js?v=1';
+import {createFallenSpread} from './fallen-scene.js?v=2';
 
 const $=s=>document.querySelector(s);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;

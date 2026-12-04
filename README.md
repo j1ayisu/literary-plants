@@ -79,7 +79,7 @@ The transition regression checks cover all twenty routes among Contents and the 
 ## Dream of the Red Chamber
 
 The fourth chapter opens at #fallen. fallen-scene.js stages Daiyu beneath
-tapered paper peach branches, opposite a stream, low landscape layers, a
+a shallow-volume peach tree with tapered branches, opposite a stream, low landscape layers, a
 folded page of the Flower Burial Song and a small flower grave.
 **Gather the fallen petals** brings scattered petals into the flower bed;
 the same button reverses the movement. Clicking Daiyu or the flower grave
@@ -92,3 +92,8 @@ assets/daiyu-dai-dunbang-xinmin.jpg; its pixels are mapped onto traced
 Three.js geometry. No character image was generated or repainted.
 The historical source, modern display staging, and existing Index image
 are separately credited in Sources. Grief and mortality carry a content note.
+
+The peach tree in `peach-tree.js` uses instanced five-petalled flowers, fine
+stamens, buds and sparse lanceolate leaves. It keeps an open, asymmetrical
+crown above the painted figure. Botanical and modeling references are listed
+in Credits; no external tree model or tutorial texture is embedded.

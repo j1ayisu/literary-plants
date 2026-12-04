@@ -1,4 +1,5 @@
 import * as THREE from './assets/three.module.js';
+import {createPeachTree} from './peach-tree.js?v=1';
 
 // A paper garden for chapters 23 and 27. Scenery is curatorial staging;
 // the figure retains Dai Dunbang's published brushwork, face and costume.
@@ -38,48 +39,6 @@ function petalGeometry(){
  g.computeVertexNormals();return g;
 }
 const petalGeo=petalGeometry(),petalMats=[paper(0xe7b9bd),paper(0xf0d3cc),paper(0xd99fa9),paper(0xe8c4bb)];
-function blossom(parent,x,y,z,size,angle){
- const g=new THREE.Group();g.position.set(x,y,z);g.rotation.z=angle;g.scale.setScalar(size);parent.add(g);
- for(let i=0;i<5;i++){
-  const p=mesh(g,petalGeo,petalMats[i%3],[Math.sin(i*1.256)*.045,Math.cos(i*1.256)*.045,.008*i]);
-  p.rotation.z=-i*1.256;p.rotation.x=.22;
- }
- mesh(g,new THREE.CircleGeometry(.027,12),rose,[0,0,.055]);
- for(let i=0;i<5;i++){const a=i*1.256;line(g,[[0,0,.06],[Math.cos(a)*.046,Math.sin(a)*.046,.065]],rose,.002);}
- return g;
-}
-function peachTree(parent){
- const tree=new THREE.Group();tree.position.set(-.10,.02,-.95);parent.add(tree);
- // Tapered ink-like silhouettes have a visible paper edge.
- const trunk=new THREE.Shape();trunk.moveTo(-1.55,0);trunk.quadraticCurveTo(-1.38,.04,-1.25,.10);
- trunk.bezierCurveTo(-1.45,.62,-1.20,.98,-1.34,1.50);trunk.bezierCurveTo(-1.45,1.91,-1.02,2.49,-.50,2.86);
- trunk.bezierCurveTo(-1.10,2.61,-1.55,2.03,-1.60,1.60);trunk.bezierCurveTo(-1.67,1.15,-1.43,.72,-1.55,0);
- mesh(tree,new THREE.ExtrudeGeometry(trunk,{depth:.035,bevelEnabled:false,curveSegments:24}),bark);
- const branches=[
- [[-1.4,1.65],[-1.14,2.06],[-.67,2.33],[-.16,2.44],[.34,2.73],[.91,2.85],[1.48,3.04]],
- [[-1.34,2.19],[-1.02,2.63],[-.54,3.03],[-.07,3.30]],
- [[-.72,2.33],[-.38,2.79],[.03,3.02],[.49,3.10]],
- [[.27,2.70],[.65,2.49],[1.08,2.41],[1.48,2.54]],
- [[-1.48,1.61],[-1.82,2.02],[-1.91,2.48]],
- ];
- for(const [j,path]of branches.entries()){
-  const curve=new THREE.CatmullRomCurve3(path.map(([x,y])=>new THREE.Vector3(x,y,0))),edges=[[],[]];
-  for(let i=0;i<=40;i++){
-   const t=i/40,p=curve.getPoint(t),v=curve.getTangent(t),w=.038*(1-t)+.004;
-   edges[0].push([p.x-v.y*w,p.y+v.x*w]);edges[1].push([p.x+v.y*w,p.y-v.x*w]);
-  }
-  shape(tree,[...edges[0],...edges[1].reverse()],bark,[0,0,.01+j*.009]);
-  for(let i=1;i<path.length;i++){
-   const [x,y]=path[i];
-   blossom(tree,x,y,.08+j*.008,.66+(i%3)*.15,i*.9+j);
-   if(i%2)blossom(tree,x+.16,y-.12,.09,.51,-i);
-   if(i<path.length-1)leaf(tree,x+.07,y-.04,.06,1+i*.7,.25);
-  }
- }
- // Fold tab at the tree's foot.
- const tab=shape(tree,[[0,0],[.55,0],[0,.65]],cream,[-1.41,.01,-.03]);tab.rotation.y=-Math.PI/2;
- return tree;
-}
 function sourceFigure(parent){
  const outline=[[166,145],[170,114],[179,97],[168,88],[173,65],[172,42],[187,29],[212,28],[225,21],[242,27],[254,40],[263,59],[265,78],[261,92],[277,108],[294,122],[308,141],[322,154],[330,174],[323,188],[330,206],[342,209],[357,218],[363,239],[380,259],[454,309],[455,314],[370,268],[393,313],[409,339],[396,367],[378,348],[375,381],[362,406],[345,436],[338,468],[329,507],[316,511],[322,481],[300,488],[309,462],[292,438],[276,435],[261,455],[245,486],[227,511],[194,528],[158,531],[177,523],[193,502],[205,479],[213,452],[219,416],[225,380],[229,342],[227,306],[216,274],[211,249],[215,216],[210,198],[215,181],[213,161],[211,140],[211,124],[188,111],[176,116]];
  const unit=2.62/510,cx=278,bottom=531;
@@ -146,7 +105,7 @@ function flowerBed(parent){
 
 export function createFallenSpread(left,right){
  const lp=new THREE.Group(),rp=new THREE.Group();lp.position.set(-2.30,.10,0);rp.position.set(2.30,.10,0);left.add(lp);right.add(rp);
- peachTree(lp);const portrait=sourceFigure(lp);
+ createPeachTree(lp);const portrait=sourceFigure(lp);
  plaque(lp,'Lin Daiyu · 林黛玉','DREAM OF THE RED CHAMBER',[-.04,.055,2.10],2.5);
  lowHills(rp);poemLeaf(rp);stream(rp);const {g:bedGroup,bed}=flowerBed(rp);
  for(const [x,z]of [[-1.65,-.4],[-1.48,-1.2],[1.6,1.5]])for(let i=0;i<3;i++){
