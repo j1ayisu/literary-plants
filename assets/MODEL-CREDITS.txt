@@ -55,3 +55,13 @@ No AI-generated character, invented costume or repainting.
 Rights remain with the respective rights holders; no public-domain claim.
 The peach branches, petals, stream, flower bed and poetry leaf are original
 interpretive display scenery created with AI coding assistance.
+
+Peach tree revision: original tapered 3D branches, cupped five-petalled flowers,
+fine stamens, calyces, buds and narrow emerging leaves in peach-tree.js.
+Instanced flower geometry and vertex colours; no external tree or texture.
+Botanical reference: NC State Extension, Prunus persica
+https://plants.ces.ncsu.edu/plants/prunus-persica/
+Visual/modeling reference: Andrew Price, How to Make Cherry Blossom Flowers
+https://www.blenderguru.com/posts/how-to-make-cherry-blossom-flowers
+The tutorial concerns cherry blossoms; short, single/paired flower attachments
+and five-petal peach morphology follow the botanical reference.
