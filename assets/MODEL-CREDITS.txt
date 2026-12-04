@@ -87,8 +87,10 @@ Bundled file: ophelia-waterhouse-1894.jpg (1644 x 2800).
 Public-domain artwork and faithful reproduction, as documented on Commons.
 The original JPEG is unchanged; pixels are mapped onto traced paper geometry.
 Face, hands, hair and dress are from the painting, with no generated replacement.
-The seated figure is re-staged in an interpretive paper court for Act 4, scene 5.
-Paper arches, bench, leaves and six flower models: original geometry built for
-this archive with AI coding assistance. The seventh (violet) card is empty.
+The seated figure is re-staged in an interpretive paper garden for Act 4, scene 5.
+Curved paper bower, layered ground, keepsake leaf, ribbon and six flowering plants:
+original geometry built for this archive with AI coding assistance. Petals are
+cupped and softly veined; plants form an asymmetrical gathering without individual
+plinths. The violet card is empty.
 Text: https://www.folger.edu/explore/shakespeares-works/hamlet/read/4/5/
 Botanical display reference: Giraud’s plate already credited in the archive.
