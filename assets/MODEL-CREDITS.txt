@@ -65,3 +65,15 @@ Visual/modeling reference: Andrew Price, How to Make Cherry Blossom Flowers
 https://www.blenderguru.com/posts/how-to-make-cherry-blossom-flowers
 The tutorial concerns cherry blossoms; short, single/paired flower attachments
 and five-petal peach morphology follow the botanical reference.
+
+Taihu Scholar Rock by Polyfork
+https://polyfork.dev/asset/taihu-scholar-rock-ccc7d3
+https://polyfork.dev/cdn/taihu-scholar-rock-ccc7d3.glb
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Original GLB retained unchanged as taihu-scholar-rock-polyfork.glb.
+92,800 bytes; 802 triangles; one vertex-colored material; no textures.
+Display adaptation: scaled to 1.15 book units high, rotated, and adjusted
+roughness/lighting. The source vertex colors and geometry are retained.
+Polyfork describes its catalog as AI-native 3D assets made with code.
+Folded bamboo, grass and stepping stones: original paper scenery created
+with AI coding assistance. Interpretive garden details, not a reconstruction.
