@@ -76,7 +76,7 @@ export const items = [
 
  {id:'ophelia',name:'Ophelia’s flowers',names:'Rosemary, pansy, fennel, columbine, rue, daisy, violet',work:'Hamlet',author:'William Shakespeare',year:'c. 1600',
   scene:'Act 4, scene 5',
-  theme:'Memory & grief',warning:'Content note: bereavement and psychological distress.',
+  theme:'Memory & grief',ready:true,chapter:'ophelia',warning:'Content note: bereavement and psychological distress.',
   image:'assets/ophelia-flowers.jpg',imageAlt:'Hand-coloured botanical plate of rosemary, a pansy, columbines, fennel, rue, a daisy and withered violets, above Ophelia’s lines in gothic lettering',caption:'Jane Elizabeth Giraud, <i>The Flowers of Shakespeare</i>, 1846<br>Rosemary, pansy, columbine, violet',
   copy:'A handful of flowers becomes a language of remembrance and loss.',
   question:'What can flowers say when speech becomes difficult?',

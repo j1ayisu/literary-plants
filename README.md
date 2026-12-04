@@ -6,7 +6,7 @@ A digital archive for UCLA DH 150, with a three-dimensional pop-up book and six 
 
 - `index.html` is Display, with the closed-book opening, numbered contents, the Little Prince chapter, the Alice rose-painting chapter, and The Peony Pavilion.
 - `archive.html` is Index, with six illustrated entries, introductions and curatorial readings. Image credits are in the Sources & credits panel.
-- Four 3D chapters are built: The Little Prince, Alice’s Adventures in Wonderland, The Peony Pavilion, and Dream of the Red Chamber. Two further pop-up chapters remain in preparation. The Index contains the six archive entries and recorded AI analysis.
+- Five 3D chapters are built: The Little Prince, Alice’s Adventures in Wonderland, The Peony Pavilion, Dream of the Red Chamber, and Hamlet. The daffodil pop-up chapter remains in preparation. The Index contains the six archive entries and recorded AI analysis.
 
 ## Run locally
 
@@ -54,7 +54,7 @@ The original Saint-Exupéry illustration, AI-assisted cutout, detailed Mint rose
 
 ## Alice pop-up chapter
 
-The Display includes four playable chapters: `#prince`, `#alice`, `#peony`, and `#fallen`. Contents, Prev/Next, arrow keys, horizontal drags, and the bookmark work across all four chapters. Each turn folds the current exhibit completely, turns a bowed paper leaf, then unfolds the destination. Short or cancelled drags return to the starting chapter. The opening still stops at Contents.
+The Display includes five playable chapters: `#prince`, `#alice`, `#peony`, `#fallen`, and `#ophelia`. Contents, Prev/Next, arrow keys, horizontal drags, and the bookmark work across all five chapters. Each turn folds the current exhibit completely, turns a bowed paper leaf, then unfolds the destination. Short or cancelled drags return to the starting chapter. The opening still stops at Contents.
 
 Alice’s chapter is an original procedural paper garden: three spade-card gardeners (Two, Five and Seven), a layered hedge arch, a chessboard path, a branching tree with five curved-petal white roses, paint pots, and brushes. Click a rose or use **Paint a rose** to apply red paint. **Start again** restores the white flowers. Painting state is retained when changing chapters within the current page, and resets on reload. The accessible controls provide the same interaction without precise 3D pointing. Index links open the matching chapter.
 
@@ -66,7 +66,7 @@ Validation: `node --test chapter-motion.test.mjs`. Serve this directory with `py
 
 `peony-scene.js` creates a paper moon gate, willow, Du Liniang with a silk fan, a detailed peony flower head, garden rocks, and a small folding pavilion. The flower uses Mint’s CC0 Pink Peony Flower GLB with its original UVs and transformed smooth normals; `peony-geometry.js` isolates the head, spreads the petals and lowers the center beneath the pavilion floor. The willow is an AI-generated watercolor paper cutout. The figures use Dai Dunbang’s 1984 T.99 stamp paintings (Garden Stroll and The Interrupted Dream), reproduced by Xinmin Weekly on 18 November 2022: https://www.sohu.com/a/607354484_318740. Unchanged source photographs are mapped onto traced paper silhouettes, preserving the original faces, costumes and poses. A procedural paper flower remains as a load-failure fallback. **Enter the dream**, or clicking the flower, pavilion, moon or butterfly, gently expands the bloom and reveals two dream figures and a rising paper moon. **Return to the garden** reverses the scene. These are interpretive designs for Scene 10; the existing Index source image and research remain unchanged. Dream state persists across chapters until reload. Reduced motion removes the unfolding animation. The accessible button provides the same interaction as the 3D targets.
 
-The transition regression checks cover all twenty routes among Contents and the four built chapters, including cancellation and reversal.
+The transition regression checks cover all thirty routes among Contents and the five built chapters, including cancellation and reversal.
 
 ### Peony model source
 
@@ -106,3 +106,23 @@ All additions belong to the existing page groups and fold with the scene.
 The Daiyu silhouette is traced with a small margin beyond the facial ink and hair.
 The source image stays unchanged; unlit printed-paper shading preserves its fine
 facial lines, and drifting petals avoid the face in both viewing distances.
+
+## Hamlet — Ophelia’s flowers
+
+The fifth chapter (`#ophelia`) is built in `ophelia-scene.js`. Waterhouse’s
+public-domain 1894 Ophelia is mapped onto a traced paper silhouette with the
+original face, hands and costume. The complete image and provenance are bundled
+and linked from Sources. A layered pointed-arch court and a folded bench frame
+the seated figure. This setting is interpretive staging of Act 4, scene 5.
+
+Six stylized flower specimens accompany an empty seventh card for the withered
+violets. Click a specimen or use **Next flower** to read its role in the speech.
+Selected paper cards tilt slightly with their plants attached; reduced motion
+settles immediately. Selection persists when turning chapters. The UI separates
+the two explicitly stated meanings (rosemary/remembrance, pansies/thoughts)
+from open interpretations and leaves flower recipients unassigned.
+
+Contents, horizontal dragging, Prev/Next, bookmark return, the Index entry and
+direct links all include Hamlet. The daffodil chapter remains disabled.
+Verification: `node --test chapter-motion.test.mjs` covers all thirty routes,
+reverse/cancel gestures, boundary navigation and reduced-motion settling.

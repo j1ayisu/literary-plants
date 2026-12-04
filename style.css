@@ -40,3 +40,16 @@
 .fallen-warning{display:block;font-size:.75rem;color:var(--muted);margin-top:7px}
 .no-webgl .fallen-controls{display:none}
 @media(max-width:650px){.fallen-controls{top:12px;left:0;right:0;max-width:none;text-align:center}.fallen-controls .label{display:none}#gather-petals{margin:3px 0 6px}#fallen-status,.fallen-warning{font-size:.75rem}}
+
+/* One readable flower at a time; the specimen itself is also a click target. */
+.ophelia-controls{position:absolute;top:26px;right:0;z-index:3;text-align:right;max-width:285px}
+.ophelia-controls .label{font-size:.75rem;letter-spacing:.05em;color:#68756f}
+#ophelia-flower{font-size:1rem;margin:10px 0 6px;color:#5d5871}
+#ophelia-status{font-size:.875rem;line-height:1.5;color:var(--muted);min-height:3em}
+.ophelia-actions{display:flex;justify-content:flex-end;align-items:center;gap:20px;margin-top:8px}
+#next-flower{font-size:.875rem;color:#65577c;padding:4px 0}
+#ophelia-count{font-size:.8125rem;color:var(--muted)}
+.ophelia-warning{display:block;font-size:.75rem;color:var(--muted);margin-top:9px}
+.no-webgl .ophelia-controls{display:none}
+@media(max-width:1000px){.ophelia-controls{max-width:240px}}
+@media(max-width:650px){.ophelia-controls{top:10px;left:0;right:0;max-width:340px;margin:auto;text-align:center}.ophelia-controls .label{display:none}#ophelia-flower{margin:0 0 3px;font-size:.9375rem}#ophelia-status{font-size:.8125rem;min-height:0}.ophelia-actions{justify-content:center;margin-top:2px}.ophelia-warning{font-size:.6875rem;margin-top:3px}}
