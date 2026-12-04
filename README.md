@@ -97,3 +97,8 @@ The peach tree in `peach-tree.js` uses instanced five-petalled flowers, fine
 stamens, buds and sparse lanceolate leaves. It keeps an open, asymmetrical
 crown above the painted figure. Botanical and modeling references are listed
 in Credits; no external tree model or tutorial texture is embedded.
+
+`fallen-garden.js` adds a small Polyfork Taihu Scholar Rock (CC BY 4.0),
+folded paper bamboo, six stepping stones and sparse grass. The 92.8 KB GLB
+is served locally, credited in Sources, and has a folded-stone fallback.
+All additions belong to the existing page groups and fold with the scene.

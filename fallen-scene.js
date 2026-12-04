@@ -1,5 +1,6 @@
 import * as THREE from './assets/three.module.js';
 import {createPeachTree} from './peach-tree.js?v=1';
+import {createFallenGarden} from './fallen-garden.js?v=1';
 
 // A paper garden for chapters 23 and 27. Scenery is curatorial staging;
 // the figure retains Dai Dunbang's published brushwork, face and costume.
@@ -106,6 +107,7 @@ function flowerBed(parent){
 export function createFallenSpread(left,right){
  const lp=new THREE.Group(),rp=new THREE.Group();lp.position.set(-2.30,.10,0);rp.position.set(2.30,.10,0);left.add(lp);right.add(rp);
  createPeachTree(lp);const portrait=sourceFigure(lp);
+ const garden=createFallenGarden(lp,rp);
  plaque(lp,'Lin Daiyu · 林黛玉','DREAM OF THE RED CHAMBER',[-.04,.055,2.10],2.5);
  lowHills(rp);poemLeaf(rp);stream(rp);const {g:bedGroup,bed}=flowerBed(rp);
  for(const [x,z]of [[-1.65,-.4],[-1.48,-1.2],[1.6,1.5]])for(let i=0;i<3;i++){
@@ -143,7 +145,7 @@ export function createFallenSpread(left,right){
   for(const {p,y}of suspended){p.visible=progress<.95;p.position.y=y-(reduced?0:Math.sin(time*.55+y)*.025)-progress*.28;p.scale.setScalar(.45*(1-progress));}
  }
  const hitTargets=[bed,portrait.figure];
- return {left:lp,right:rp,anchor:bedGroup,hitTargets,ready:portrait.ready,toggle,isGathered:()=>!!target,update,
+ return {left:lp,right:rp,anchor:bedGroup,hitTargets,ready:Promise.all([portrait.ready,garden.ready]),toggle,isGathered:()=>!!target,update,
   activateHit(object){let p=object;while(p){if(hitTargets.includes(p)){toggle();return true;}p=p.parent;}return false;}
  };
 }

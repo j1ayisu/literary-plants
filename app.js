@@ -4,7 +4,7 @@ import {transitionPose,advanceTransition,dragDestination,commitDrag} from './cha
 import {refineLighting,createRoseDisplay,decorateSpread} from './scene-detail.js?v=5';
 import {createAliceSpread} from './alice-scene.js?v=1';
 import {createPeonySpread} from './peony-scene.js?v=3';
-import {createFallenSpread} from './fallen-scene.js?v=2';
+import {createFallenSpread} from './fallen-scene.js?v=3';
 
 const $=s=>document.querySelector(s);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,7 +13,7 @@ const chapters=[
  {id:'prince',entry:'rose',title:'The rose',work:'The Little Prince',byline:'The Little Prince<br>Antoine de Saint-Exupéry<br>1943',aria:'The Little Prince chapter, with a single rose under glass and paper decorations',image:'assets/prince-watering.jpg'},
  {id:'alice',entry:'painted',title:'Painted roses',work:'Alice in Wonderland',byline:'Alice’s Adventures in Wonderland<br>Lewis Carroll · 1865<br>The Queen’s garden',aria:'The Queen’s paper garden, with three playing-card gardeners, five white roses and red paint',image:'assets/painted-rose.png'},
  {id:'peony',entry:'peony',title:'The peony',work:'The Peony Pavilion',byline:'The Peony Pavilion · 牡丹亭<br>Tang Xianzu · 1598<br>Scene 10 · The Interrupted Dream',aria:'A paper Chinese garden with a moon gate, Du Liniang, a layered pink peony and a folding pavilion',image:'assets/the-peony.png'},
- {id:'fallen',entry:'fallen',title:'Fallen flowers',work:'Dream of the Red Chamber',byline:'Dream of the Red Chamber · 红楼梦<br>Cao Xueqin · 18th century<br>Chapters 23 &amp; 27',aria:'Lin Daiyu beneath paper peach branches, with scattered petals, a stream, the Flower Burial Song and a flower grave',image:'assets/fallen-blossom-print.jpg'},
+ {id:'fallen',entry:'fallen',title:'Fallen flowers',work:'Dream of the Red Chamber',byline:'Dream of the Red Chamber · 红楼梦<br>Cao Xueqin · 18th century<br>Chapters 23 &amp; 27',aria:'Lin Daiyu beneath peach branches, with a Taihu rock, folded bamboo, stepping stones, scattered petals, a stream and a flower grave',image:'assets/fallen-blossom-print.jpg'},
 ];
 const hashPage=()=>Math.max(0,chapters.findIndex(c=>c.id===location.hash.slice(1)));
 let page=window.archiveIntro?.active?0:hashPage(),transition=null,chapterDragging=false;
