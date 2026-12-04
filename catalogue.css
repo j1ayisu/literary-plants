@@ -32,3 +32,5 @@
  .book-stage:not(.has-3d) .book-contents{display:block;margin:20px}.book-stage:not(.has-3d) .contents-works{display:none}.book-stage:not(.has-3d) .contents-plants{padding:18px;min-height:540px}
 }
 @media(prefers-reduced-motion:reduce){.book-contents,.toc-entry{transition:none}}
+
+.book-contents[data-active-entry="02"] [data-entry="02"]{background:#9f25380c;color:#922d3d}

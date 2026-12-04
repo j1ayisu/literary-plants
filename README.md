@@ -54,3 +54,14 @@ Pull the latest changes before editing. For changes to the same files, use separ
 ## Credits and source materials
 
 The original Saint-Exupéry illustration, AI-assisted cutout, detailed Mint rose model, fonts and Three.js are credited in the website's **Sources & credits** panel and in the bundled asset license files. The Mint model is CC0; Three.js is MIT; IBM Plex Mono is OFL. Keep the credits with redistributed materials. This export does not assign a new blanket license to the source illustrations.
+
+
+## Alice pop-up chapter
+
+The Display now includes two playable chapters: `#prince` and `#alice`. Contents, Prev/Next, arrow keys, horizontal drags, and the bookmark work across both chapters. Each turn folds the current exhibit completely, turns a bowed paper leaf, then unfolds the destination. Short or cancelled drags return to the starting chapter. The opening still stops at Contents.
+
+Alice’s chapter is an original procedural paper garden: three spade-card gardeners (Two, Five and Seven), a layered hedge arch, a chessboard path, a branching tree with five curved-petal white roses, paint pots, and brushes. Click a rose or use **Paint a rose** to apply red paint. **Start again** restores the white flowers. Painting state is retained when changing chapters within the current page, and resets on reload. The accessible controls provide the same interaction without precise 3D pointing. Index links open the matching chapter.
+
+New scene code is in `alice-scene.js`; transition sequencing is in `chapter-motion.js`. The existing Index images and research text remain intact. No new third-party assets or runtime dependencies were introduced. The original sculpture/illustration is an interpretation of chapter VIII, with credit in Sources.
+
+Validation: `node --test tests/chapter-motion.test.mjs`. Serve this directory with `python3 -m http.server 4318 --bind 127.0.0.1`.

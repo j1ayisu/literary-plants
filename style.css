@@ -10,3 +10,15 @@
 
 @media(max-width:1000px){#scene{bottom:105px}}
 @media(max-width:450px){.masthead{height:95px;grid-template-columns:1fr;padding-top:15px;padding-bottom:12px;gap:8px}.masthead nav{justify-self:start;gap:25px}.display-page .book-stage{min-height:600px}#scene{bottom:115px}.display-heading h1{font-size:17px}}
+
+/* The Alice tools stay in the exhibition margin, leaving the paper garden clear. */
+.alice-controls{position:absolute;top:28px;right:0;z-index:3;text-align:right;max-width:255px;}
+.alice-controls .label{font-size:.75rem;color:#6a6f60;letter-spacing:.06em;}
+.paint-actions{display:flex;justify-content:flex-end;gap:24px;margin:10px 0 7px;}
+.paint-actions button{font-size:.875rem;padding:4px 0;}
+#paint-rose{color:#922d3d;text-decoration-color:#922d3d70;}
+#paint-rose:disabled{color:var(--muted);text-decoration:none;}
+#paint-status{font-size:.8125rem;color:var(--muted);}
+.paint-hint{display:block;margin-top:6px;font-size:.75rem;color:var(--muted);}
+.no-webgl .alice-controls{display:none;}
+@media(max-width:650px){.alice-controls{top:17px;left:0;right:0;max-width:none;text-align:center;}.paint-actions{justify-content:center;margin:7px 0 3px;gap:26px;}.alice-controls .label,.paint-hint{display:none;}.book-stage[data-chapter=alice] .hotspot-label{display:none;}}

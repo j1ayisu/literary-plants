@@ -3,7 +3,7 @@
 export const items = [
  {id:'rose',name:'The rose',names:'Rosa',work:'The Little Prince',author:'Antoine de Saint-Exupéry',year:'1943',
   scene:'Le Petit Prince, chapters VIII–IX and XX–XXI · written in French',
-  theme:'Care & responsibility',ready:true,
+  theme:'Care & responsibility',ready:true,chapter:'prince',
   image:'assets/prince-watering.jpg',imageAlt:'Original illustration of the Little Prince watering his rose',caption:'Antoine de Saint-Exupéry<br>Original illustration, 1943',
   copy:'A flower made irreplaceable through the time and care given to her.',
   question:'How does a flower become irreplaceable?',
@@ -22,7 +22,7 @@ export const items = [
 
  {id:'painted',name:'Painted roses',names:'Rosa, painted',work:'Alice’s Adventures in Wonderland',author:'Lewis Carroll',year:'1865',
   scene:'Chapter VIII, “The Queen’s Croquet-Ground” · illustrated by John Tenniel',
-  theme:'Power & obedience',
+  theme:'Power & obedience',ready:true,chapter:'alice',
   image:'assets/painted-rose.png',imageAlt:'John Tenniel’s coloured illustration of three playing-card gardeners painting white roses red in the Queen’s garden',caption:'John Tenniel<br>The Queen’s garden: painting the roses red',
   copy:'A garden in which even the colour of a flower becomes a matter of authority.',
   question:'Who gets to decide how a garden should look?',
