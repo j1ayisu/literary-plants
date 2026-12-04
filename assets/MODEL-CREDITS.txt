@@ -40,3 +40,18 @@ Prompt: A slender curved willow trunk on the left, branches arching across
 the top, fine naturally cascading fronds, sage and olive lanceolate leaves,
 warm ink linework and translucent watercolor, airy negative spaces, full
 tree with roots, transparent background, no scenery, lettering or shadow.
+
+Dream of the Red Chamber paper figure
+------------------------------------
+daiyu-dai-dunbang-xinmin.jpg
+Dai Dunbang (戴敦邦), Daiyu Burying Flowers (黛玉葬花).
+Reproduced in Wang Yueyang, “缘画红楼忆故人,” Xinmin Evening News,
+31 January 2024; article credits pictures to its author.
+https://news.xinmin.cn/2024/01/31/32579167.html
+https://pic0.xinmin.cn/xmwb/2024/01/31/46e31a76-efd8-4d34-bad9-4ea77eeec3c7.jpg
+Complete source photograph retained unchanged. Traced Three.js geometry
+presents the figure as a paper silhouette, retaining the published image.
+No AI-generated character, invented costume or repainting.
+Rights remain with the respective rights holders; no public-domain claim.
+The peach branches, petals, stream, flower bed and poetry leaf are original
+interpretive display scenery created with AI coding assistance.
