@@ -94,3 +94,18 @@ cupped and softly veined; plants form an asymmetrical gathering without individu
 plinths. The violet card is empty.
 Text: https://www.folger.edu/explore/shakespeares-works/hamlet/read/4/5/
 Botanical display reference: Giraud’s plate already credited in the archive.
+
+
+WORDSWORTH / DAFFODILS
+Original procedural paper landscape: lake, layered hills, woodland tree,
+clouds, 25 flowers, poetry leaf and paper stars. Created with AI coding assistance.
+No third-party geometry, image or texture is embedded in the new 3D scene.
+Six tepals, flared open corona, fine stamens and strap leaves are stylized from:
+https://www.rhs.org.uk/plants/daffodils
+The recollection animation is a curatorial interpretation, not a reconstruction.
+Public-domain text: William Wordsworth, Poems (1815), volume 1, I wandered lonely.
+https://en.wikisource.org/wiki/Poems_(Wordsworth,_1815)/Volume_1/I_wandered_lonely
+Historical context and 1802 journal encounter:
+https://wordsworth.org.uk/daffodils/
+The existing contemporary Index quote print is unchanged; its maker remains
+unidentified and its separate credit/rights limitation is retained in the Index.
